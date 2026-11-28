@@ -178,9 +178,9 @@ shot(15, { at: 651, set: 'lib', light: 'lib78', note: 'Whip back: smug, he gives
     pp('b93', (p, t) => shockLines(p, t, '#f2c23a', 14), [B_.board[0] - 0.33, B_.board[1] - 0.22, B_.board[2] + 0.06], 0.36, 783, 16); pp('cf', (p, t) => T.fxConfetti(p, t, 3), [B_.board[0], B_.board[1] + 0.3, B_.board[2] + 0.2], 0.7, 783, 24); } });
 
 // =============================== 6. "YOUR BRAIN HEARS 'BECAUSE'... AND STOPS CHECKING THE REASON." (808-905) ===============================
-const TB = [-0.42, 2.1, -2.55];
+const TB = [-0.48, 2.1, -2.55];
 shot(19, { at: 808, set: 'lib', light: 'lib78', note: 'Medium on the woman, dazed autopilot smile; a thought bubble: BECAUSE slides into her brain -> big green YES stamp; the reason slip floats past a sleeping CHECK magnifier straight into the bin.',
-  cam: hcam([[808, [-0.35, 1.62, 0.45], [-0.62, 1.6, -2.6], 44], [905, [-0.38, 1.62, 0.15], [-0.62, 1.6, -2.6], 44]]), noFix: true,
+  cam: hcam([[808, [-0.4, 1.62, 0.55], [-0.66, 1.6, -2.6], 44], [905, [-0.43, 1.62, 0.32], [-0.66, 1.6, -2.6], 44]]), noFix: true,
   focus: [-0.62, 1.6, -2.6], kicks: [[25, 0.3]],
   w: (k) => DSP(k.f),
   act: (k, A) => { const f = k.f; A('subj', S0, { expr: f < 830 ? 'smile' : f < 862 ? 'happy' : 'dazed', R: 'hold', prop: 'sheets', pages: 30, label: false, facing: 0.4 }); },
