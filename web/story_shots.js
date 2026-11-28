@@ -1,11 +1,11 @@
-// "The $9.99 Trap" — shots. Phrase indices = work/phrases.json / timing.js comments. Frames absolute (30 fps, TOTAL 1184).
+// "The 'Because' Trap" — shots. Phrase indices = work/phrases.json / timing.js comments. Frames absolute (30 fps, TOTAL 1204).
 import { shot, smooth, eo, ei, bk, clamp, lerp, lerp3, q, pulse, LOOP, TOTAL } from './story_core.js';
-import { S_, L_ } from './sets.js';
+import { B_ } from './sets.js';
 
 // ---------- helpers ----------
 const sstep = (a, b, x) => smooth(clamp((x - a) / (b - a)));
 const pop = (f, f0, len = 7) => (f < f0 ? 0 : bk(clamp((f - f0) / len), 2.0));
-/** C1 camera through timed keys [f, pos, look, fov, roll]; zero velocity at the first/last key and at keys flagged with 'stop'. */
+/** C1 camera through timed keys [f, pos, look, fov, roll, 'stop']; zero velocity at the ends and at 'stop' keys. */
 const hcam = (K) => (k) => { const f = k.f, V = K.map((x) => [...x[1], ...x[2], x[3] ?? 40, x[4] ?? 0]);
   const n = K.length; if (f <= K[0][0]) return out(V[0]); if (f >= K[n - 1][0]) return out(V[n - 1]);
   let i = 0; while (f > K[i + 1][0]) i++; const t0 = K[i][0], t1 = K[i + 1][0], h = t1 - t0, u = (f - t0) / h;
@@ -13,117 +13,205 @@ const hcam = (K) => (k) => { const f = k.f, V = K.map((x) => [...x[1], ...x[2], 
   const m0 = tan(i), m1 = tan(i + 1), h00 = 2 * u ** 3 - 3 * u ** 2 + 1, h10 = u ** 3 - 2 * u ** 2 + u, h01 = -2 * u ** 3 + 3 * u ** 2, h11 = u ** 3 - u ** 2;
   return out(V[i].map((a, c) => h00 * a + h10 * h * m0[c] + h01 * V[i + 1][c] + h11 * h * m1[c])); };
 const out = (v) => ({ pos: v.slice(0, 3), look: v.slice(3, 6), fov: v[6], roll: v[7] });
+const S0 = B_.subj0, CUT0 = B_.cut0, Q = B_.q;
+const SPOT = [-0.18, 0, -2.72];          // in front of the copier (the cutter's prize)
+const ASIDE = [-1.3, 0, -2.5];        // where the woman steps aside to
+const STR = [-0.1, 0, -2.4];           // the stranger beside her (study scenes)
+const C0 = [[0.45, 1.52, 1.75], [-0.12, 1.18, -2.45], 46];    // FRAME 0 == LAST FRAME (loop)
+const C2S = [[-0.08, 1.45, 1.0], [-0.42, 1.22, -2.5], 46];  // two-shot at the copier
+const CBD = [[-2.62, 1.45, -0.2], [-2.75, 1.4, -4.16], 46]; // the SAID YES board
+const BUB = () => [-0.36, 2.14, -2.42];    // speech bubble centre above a head at x
+const CUTO = { expr: 'smug', R: 'hold', L: 'hip', prop: 'sheets', pages: 5, facing: -0.55 };
+const W0 = [-1.0, 0, -2.72];            // the woman at the copier in the hook / loop framing    // the cutter's frame-0 pose
+const SUBO = { expr: 'smile', R: 'offer', L: 'hold', facing: 0.55 };                  // the woman's frame-0 pose ("go ahead")
+const QO = [{ expr: 'smile', L: 'belly', R: 'belly', prop: 'books', propAt: [0, 150], facing: -0.4 }, { expr: 'grin', R: 'offer', facing: -0.45 }, { expr: 'happy', R: 'thumb', facing: -0.5 }];
 
-// ---------- landmarks ----------
-const TAG = S_.tag, SHP0 = S_.shopper0;
-const LIFT0 = -0.25; // reach lift at frame 0 == last frame
-const TK = 1.2; // the bait group is scaled 1.2x (n2_shop.js)
-const NINE0 = [TAG[0] - 0.038 * TK, TAG[1] + 0.03 * TK, TAG[2] + 0.02];    // the big "9" on the tag
-const DRW9 = [-1.19, 0.96, 1.55];                                 // inside the open $9 drawer
-const C0 = [[-1.62, 1.5, 3.25], [-1.28, 1.31, 0.4], 40];         // FRAME 0 == LAST FRAME (loop)
-const MQ = S_.dspX.map((x) => [x, 0, -4.85]);                      // mannequins
-const BRD = S_.dspX.map((x) => [x, 2.52, -4.8]);                   // SOLD boards
-const MTAG = S_.dspX.map((x) => [x + 0.06, 1.5, -4.66]);           // dress tags
-const RTAG = Array.from({ length: 7 }, (_, i) => [-3.89 + 0.47 * i, 1.28, -2.3]); // rail tags
-// the bait: rest + gentle sway (periodic in TOTAL) + the yank on "trap" (f79)
-const tagAt = (f) => { let y = 0, rz = 0.03 * LOOP(f, 9) + 0.012 * LOOP(f, 23), rx = 0.02 * LOOP(f, 5); const yk = f - 75;
-  if (yk >= 0 && yk < 80) { y = yk < 4 ? 0.22 * eo(yk / 4) : 0.22 * Math.exp(-(yk - 4) / 11) * Math.cos((yk - 4) / 4.4); rz += 0.1 * Math.exp(-yk / 20) * Math.sin(yk / 3.2); }
-  return { y, rz, rx }; };
-
-// =============================== 0. HOOK → TAG INSERT → FILING (0-265) ===============================
-shot(0, { at: 0, set: 'shop', light: 'shop', note: 'Frame 0: hanging $9.99 tag on a fishing line (hook + bobber) in the foreground, shopper behind reaching. "trap" f79: line yanks the tag up, shopper flinches. Push into the tag (left-to-right arrow, the 9 glows), the 9 flies into the $9 drawer; $10 drawer gets a red X.',
-  cam: hcam([[0, ...C0], [92, [-1.6, 1.47, 3.0], [-1.32, 1.3, 0.4], 40], [136, [-1.5, 1.39, 2.32], [-1.5, 1.37, 1.2], 40], [188, [-1.48, 1.38, 2.22], [-1.49, 1.36, 1.2], 40],
-    [218, [-1.47, 1.62, 3.1], [-1.07, 1.0, 1.3], 40], [240, [-1.44, 1.61, 3.05], [-1.04, 0.98, 1.3], 40], [265, [-1.4, 1.6, 3.0], [-1.02, 0.96, 1.3], 40]]), noFix: true,
-  focus: (k) => k.f < 120 ? TAG : k.f < 196 ? TAG : [-1.1, 1.05, 1.4], cinf: undefined, kicks: [[79, 0.5], [222, 0.22], [248, 0.35]],
-  w: (k) => { const f = k.f, t = tagAt(f); return { tag: { ...t, glow: sstep(160, 168, f) * (1 - sstep(198, 204, f)), arrow: 1.25 * clamp((f - 109) / 36), gone: sstep(198, 203, f) },
-    cab: { pop: pop(f, 185, 9), d9: sstep(190, 198, f) * (1 - sstep(218, 223, f)), d10: 0.25 * pulse(f, 243, 14), shake: f >= 243 && f < 258 ? 1 : 0, x10: clamp((f - 245) / 7), brain: pulse(f, 221, 10) } }; },
-  act: (k, A) => { const f = k.f; let o;
-    if (f < 75) o = { expr: 'hopeful', L: 'reach', lift: LIFT0 + 0.1 * smooth(f / 74), facing: -0.5 };
-    else if (f < 104) o = { expr: 'shocked', L: 'shield', R: 'up', facing: -0.3 };
-    else if (f < 196) o = { expr: f < 158 ? 'skeptic' : 'wow', facing: -0.4 };
-    else if (f < 243) o = { expr: 'shocked', L: 'cheek', R: 'cheek', facing: -0.2 };
-    else o = { expr: 'skeptic', L: 'hip', R: 'hip', facing: -0.2 };
-    if (f < 3) o.blink = 0; if (f < 199) A('shopper', lerp3(SHP0, [0.15, 0, -0.1], clamp((f - 150) / 45)), o, { dy: 0.05 * pulse(f, 75, 12) }); },
-  fx: (k, FX, pp, T) => { const f = k.f;
-    pp('gl0', T.fxSparkle, [TAG[0] + 0.03, TAG[1] + 0.52, TAG[2] + 0.03], 0.08, 4, 16); pp('gl1', T.fxSparkle, [TAG[0] + 0.02, TAG[1] + 0.7, TAG[2] + 0.03], 0.07, 74, 14);
-    pp('g9', T.fxSparkle, [NINE0[0] + 0.12, NINE0[1] - 0.06, NINE0[2] + 0.02], 0.09, 161, 18);
-    if (f >= 198 && f < 222) { const u = smooth((f - 198) / 21), lift = 0.1 * Math.sin(Math.PI * u); const p = lerp3(NINE0, DRW9, u); p[1] += lift; p[2] += 0.12 * Math.sin(Math.PI * u);
-      const s = lerp(0.21, 0.12, u); FX('nine' + q(u, 2), (pn) => nineCard(pn, 1 - 0.4 * u, (1 - u) * 0.35), p, s, { order: 6 }); }
-    pp('thk', T.fxPuff, [DRW9[0], DRW9[1] + 0.08, DRW9[2] + 0.1], 0.1, 221, 10); pp('xx', (p, t) => shockLines(p, t, '#ff5a4a', 10), [-0.95, 0.92, 1.6], 0.22, 246, 12); } });
-// comic shock lines around the card centre (no fill disc)
+// ---------- 2D cards (speech bubble, thought bubble, clock) ----------
+const INK = '#1e1820';
+const fit = (g, s, max, w0) => { let fs = w0; g.font = `900 ${fs}px MB, Arial Black, Arial`; while (g.measureText(s).width > max && fs > 20) { fs -= 2; g.font = `900 ${fs}px MB, Arial Black, Arial`; } return fs; };
+/** o: lines[], hi (word to mark), pop 0..1, drop 0..1 (other words fall), big 0..1 (hi word grows), sag 0..1 (deflates), tail -1..1, badge {t,c}, fs */
+const bubbleDraw = (p, o) => { const g = p.g, L = o.lines, n = L.length; g.save();
+  let fs = o.fs || 66; g.font = `900 ${fs}px MB, Arial Black, Arial`; for (const s of L) fs = Math.min(fs, fit(g, s, 470, fs)); g.font = `900 ${fs}px MB, Arial Black, Arial`;
+  const lh = fs * 1.14, tw = Math.max(...L.map((s) => g.measureText(s).width)), bw = Math.max(260, tw + 90), bh = n * lh + 66, cx = 300, cy = 470;
+  const ps = o.pop ?? 1, sag = o.sag || 0; g.translate(cx, cy + bh / 2 + 60); g.scale(Math.max(0.01, bk(Math.min(1, ps), 1.8)), Math.max(0.01, bk(Math.min(1, ps), 1.8)) * (1 - 0.18 * sag)); g.rotate(0.22 * sag * (o.tail || 1)); g.translate(-cx, -(cy + bh / 2 + 60) + 40 * sag);
+  const tx = cx + (o.tail ?? -0.6) * 250, ty = cy + bh / 2 + 120;
+  g.lineJoin = 'round'; g.beginPath(); g.roundRect(cx - bw / 2, cy - bh / 2, bw, bh, 46); g.moveTo(cx - 34 + (o.tail ?? -0.6) * 40, cy + bh / 2 - 4); g.lineTo(tx, ty); g.lineTo(cx + 30 + (o.tail ?? -0.6) * 40, cy + bh / 2 - 4);
+  g.fillStyle = sag > 0 ? `rgb(${255 - 40 * sag},${253 - 40 * sag},${246 - 30 * sag})` : '#fffdf6'; g.strokeStyle = INK; g.lineWidth = 11; g.stroke(); g.fill();
+  g.beginPath(); g.roundRect(cx - bw / 2 + 12, cy - bh / 2 + 10, bw - 24, 16, 8); g.fillStyle = '#ffffff'; g.globalAlpha = 0.7; g.fill(); g.globalAlpha = 1;
+  g.textBaseline = 'middle'; g.textAlign = 'left'; let wi = 0;
+  L.forEach((s, li) => { const words = s.split(' '); g.font = `900 ${fs}px MB, Arial Black, Arial`; const sw = g.measureText(' ').width; let x = cx - g.measureText(s).width / 2; const y = cy - (n - 1) * lh / 2 + li * lh + 3;
+    for (const w of words) { const ww = g.measureText(w).width, isHi = o.hi && w.replace(/[^A-Z']/g, '') === o.hi; g.save();
+      if (isHi) { const B = 1 + 0.85 * (o.big || 0), bg_ = o.big || 0; g.translate((x + ww / 2) * (1 - bg_) + cx * bg_, y * (1 - bg_) + cy * bg_); g.scale(B, B); g.translate(-(x + ww / 2), -y);
+        g.fillStyle = '#ffd23a'; g.globalAlpha = 0.95; g.beginPath(); g.roundRect(x - 8, y - fs * 0.5, ww + 16, fs * 1.0, 10); g.fill(); g.globalAlpha = 1;
+        if (o.big) { g.shadowColor = '#ffb020'; g.shadowBlur = 40 * o.big; } }
+      else if (o.drop) { const d = clamp(o.drop * 1.6 - (wi % 5) * 0.12); g.translate(x + ww / 2, y + d * d * 520); g.rotate(d * (wi % 2 ? 0.9 : -0.7)); g.translate(-(x + ww / 2), -y); g.globalAlpha = 1 - d; }
+      g.fillStyle = INK; g.fillText(w, x, y); g.restore(); x += ww + sw; wi++; } });
+  if (o.badge && o.drop == null) { const b = o.badge; g.save(); g.font = `900 34px MB, Arial Black, Arial`; g.translate(cx - bw / 2 + (g.measureText(b.t).width + 36) / 2 + 4, cy - bh / 2 - 6); g.rotate(-0.08); g.font = `900 34px MB, Arial Black, Arial`; const w = g.measureText(b.t).width + 36;
+    g.fillStyle = b.c; g.strokeStyle = INK; g.lineWidth = 6; g.beginPath(); g.roundRect(-w / 2, -28, w, 56, 14); g.stroke(); g.fill(); g.fillStyle = '#ffffff'; g.textAlign = 'center'; g.fillText(b.t, 0, 2); g.restore(); }
+  g.restore(); };
+const bubbleFX = (FX, P, o, s = 0.62, key = 'b') => FX(key + JSON.stringify(o), (p) => bubbleDraw(p, o), P, s, { order: 6 });
+/** thought bubble with a brain on autopilot: tin (BECAUSE token 0..1), yes (stamp 0..1), slip (reason slip 0..1), bin (0..1 falls in), zz (0..1) */
+const thinkDraw = (p, o) => { const g = p.g; g.save(); const ps = bk(Math.min(1, o.pop ?? 1), 1.6); g.translate(300, 520); g.scale(ps, ps); g.translate(-300, -520); g.lineJoin = 'round';
+  const cloud = () => { g.beginPath(); const C = [[160, 330, 110], [300, 290, 130], [440, 330, 110], [490, 470, 100], [430, 620, 110], [300, 660, 120], [170, 620, 110], [110, 470, 100], [300, 470, 200]]; for (const [x, y, r] of C) { g.moveTo(x + r, y); g.arc(x, y, r, 0, 6.29); } };
+  g.fillStyle = INK; for (const [x, y, r] of [[120, 790, 26], [80, 870, 16]]) { g.beginPath(); g.arc(x, y, r + 7, 0, 6.29); g.fill(); } g.fillStyle = '#fffdf6'; for (const [x, y, r] of [[120, 790, 26], [80, 870, 16]]) { g.beginPath(); g.arc(x, y, r, 0, 6.29); g.fill(); }
+  g.save(); g.strokeStyle = INK; g.lineWidth = 22; cloud(); g.stroke(); g.fillStyle = '#fffdf6'; cloud(); g.fill(); g.restore();
+  // brain (left) with a face
+  const bx = 220, by = 450; g.fillStyle = '#f5a3b8'; g.strokeStyle = INK; g.lineWidth = 9; g.beginPath(); g.ellipse(bx, by, 112, 86, 0, 0, 6.29); g.fill(); g.stroke();
+  g.strokeStyle = '#d4708a'; g.lineWidth = 8; g.lineCap = 'round'; for (const [a, b, c, d] of [[140, 410, 190, 380], [200, 395, 250, 420], [260, 380, 300, 410], [150, 470, 190, 500], [250, 480, 300, 460], [200, 520, 240, 530]]) { g.beginPath(); g.moveTo(a, b); g.quadraticCurveTo((a + c) / 2, b - 30, c, d); g.stroke(); }
+  g.strokeStyle = INK; g.lineWidth = 7; const happy = (o.yes || 0) > 0.2; for (const sx of [-34, 34]) { g.beginPath(); if (happy) g.arc(bx + sx, by + 8, 14, Math.PI * 1.1, Math.PI * 1.9); else { g.fillStyle = INK; g.arc(bx + sx, by + 8, 8, 0, 6.29); g.fill(); } g.stroke(); }
+  g.beginPath(); g.arc(bx, by + 34, 22, 0.15 * Math.PI, 0.85 * Math.PI); g.stroke();
+  // BECAUSE token sliding into the brain
+  const t = o.tin || 0; if (t > 0 && t < 1.05) { const x = lerp(150, bx, eo(Math.min(1, t))), y = lerp(250, 400, eo(Math.min(1, t))); g.save(); g.globalAlpha = t > 0.92 ? Math.max(0, (1.05 - t) / 0.13) : Math.min(1, t * 5); const sc_ = t > 0.7 ? 1 - (t - 0.7) * 1.4 : 1; g.translate(x, y); g.scale(sc_, sc_); g.translate(-x, -y); g.font = '900 52px MB, Arial Black, Arial'; const w = g.measureText('BECAUSE').width + 30;
+    g.fillStyle = '#ffd23a'; g.strokeStyle = INK; g.lineWidth = 7; g.beginPath(); g.roundRect(x - w / 2, y - 36, w, 72, 16); g.stroke(); g.fill(); g.fillStyle = INK; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('BECAUSE', x, y + 2); g.restore(); }
+  // YES stamp
+  if ((o.yes || 0) > 0) { const s = bk(Math.min(1, o.yes * 1.4), 2.2) * (1.6 - 0.6 * Math.min(1, o.yes * 1.4)); g.save(); g.translate(420, 370); g.rotate(-0.18); g.scale(s, s); g.lineWidth = 12; g.strokeStyle = '#2e9a4e'; g.beginPath(); g.roundRect(-110, -62, 220, 124, 18); g.stroke();
+    g.font = '900 104px MB, Arial Black, Arial'; g.fillStyle = '#2e9a4e'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('YES', 0, 6); g.restore(); }
+  // the reason check (a sleepy magnifier) + the reason slip that goes straight into the bin
+  const mx = 455, my = 520; g.save(); g.translate(mx, my); g.rotate(0.5); g.lineWidth = 9; g.strokeStyle = INK; g.fillStyle = '#6a4428'; g.beginPath(); g.roundRect(-10, 44, 20, 70, 6); g.fill(); g.stroke(); g.fillStyle = '#cfe6f2'; g.beginPath(); g.arc(0, 0, 50, 0, 6.29); g.fill(); g.stroke(); g.restore();
+  g.lineWidth = 6; g.strokeStyle = INK; for (const sx of [-16, 16]) { g.beginPath(); g.moveTo(mx + sx - 9, my - 2); g.lineTo(mx + sx + 9, my - 2); g.stroke(); } g.font = '900 30px MB, Arial Black, Arial'; g.fillStyle = INK; g.textAlign = 'center'; g.fillText('CHECK', mx + 34, my + 92);
+  if ((o.zz || 0) > 0) { g.save(); g.globalAlpha = Math.min(1, o.zz * 3); g.font = '900 44px MB, Arial Black, Arial'; g.fillStyle = '#4a6ad8'; for (let i = 0; i < 3; i++) { const u = (o.zz * 1.5 + i / 3) % 1; g.globalAlpha = Math.min(1, o.zz * 3) * (1 - u); g.fillText('Z', mx + 40 + u * 60, my - 60 - u * 90 - i * 4); } g.restore(); }
+  const bnx = 250, bny = 640; g.fillStyle = '#6a7a3a'; g.strokeStyle = INK; g.lineWidth = 8; g.beginPath(); g.moveTo(bnx - 44, bny - 40); g.lineTo(bnx + 44, bny - 40); g.lineTo(bnx + 34, bny + 44); g.lineTo(bnx - 34, bny + 44); g.closePath(); g.fill(); g.stroke();
+  const sl = o.slip || 0; if (sl > 0 && sl < 1) { const u = eo(Math.min(1, sl / 0.55)), v = clamp((sl - 0.55) / 0.45); let x = lerp(470, 400, u), y = lerp(250, 420, u); if (v > 0) { x = lerp(400, bnx, v); y = lerp(420, bny - 30, v * v); }
+    g.save(); g.translate(x, y); g.rotate(-0.08 + v * 1.2); g.scale(1.25 - 0.8 * v, 1.25 - 0.8 * v); g.fillStyle = '#fbf8f0'; g.strokeStyle = INK; g.lineWidth = 5; g.beginPath(); g.roundRect(-120, -42, 240, 84, 8); g.fill(); g.stroke();
+    g.fillStyle = '#c8322e'; g.font = '900 26px MB, Arial Black, Arial'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('THE REASON:', 0, -16); g.fillStyle = INK; g.font = '900 22px MB, Arial Black, Arial'; g.fillText('"I HAVE TO MAKE COPIES"', 0, 16); g.restore(); }
+  g.restore(); };
+const clockDraw = (p, t) => { const g = p.g; g.save(); g.translate(300, 500); const s = bk(Math.min(1, t * 3), 2); g.scale(s, s); g.rotate(0.15 * Math.sin(t * 40)); g.lineWidth = 16; g.strokeStyle = INK; g.fillStyle = '#e8463a';
+  for (const sx of [-1, 1]) { g.beginPath(); g.arc(sx * 110, -150, 50, 0, 6.29); g.fill(); g.stroke(); } g.fillStyle = '#fffdf6'; g.beginPath(); g.arc(0, 0, 170, 0, 6.29); g.fill(); g.stroke(); g.lineCap = 'round'; g.lineWidth = 18;
+  g.beginPath(); g.moveTo(0, 0); g.lineTo(0, -110); g.stroke(); const a = t * 25; g.beginPath(); g.moveTo(0, 0); g.lineTo(Math.sin(a) * 130, -Math.cos(a) * 130); g.stroke(); g.restore(); };
 const shockLines = (p, t, col = '#ffd23a', n = 14) => { const g = p.g; g.save(); g.globalAlpha = Math.min(1, (1 - t) * 2.5); g.lineCap = 'round';
   for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2 + (i % 2) * 0.12, e = eo(Math.min(1, t * 1.6)), r0 = 150 + 70 * e, r1 = r0 + (i % 2 ? 60 : 110) * (1 - 0.5 * t);
-    g.strokeStyle = '#1e1820'; g.lineWidth = 26; g.beginPath(); g.moveTo(300 + Math.cos(a) * r0, 500 + Math.sin(a) * r0); g.lineTo(300 + Math.cos(a) * r1, 500 + Math.sin(a) * r1); g.stroke();
+    g.strokeStyle = INK; g.lineWidth = 26; g.beginPath(); g.moveTo(300 + Math.cos(a) * r0, 500 + Math.sin(a) * r0); g.lineTo(300 + Math.cos(a) * r1, 500 + Math.sin(a) * r1); g.stroke();
     g.strokeStyle = col; g.lineWidth = 14; g.stroke(); } g.restore(); };
-const nineCard = (p, glow = 1, rot = 0) => { const g = p.g; g.save(); g.translate(300, 500); g.rotate(rot); g.font = '900 600px MB, Arial Black, Arial'; g.textAlign = 'center'; g.textBaseline = 'middle';
-  g.shadowColor = '#ffb020'; g.shadowBlur = 80 * glow; g.lineJoin = 'round'; g.lineWidth = 34; g.strokeStyle = '#1e1820'; g.strokeText('9', 0, 20); g.fillStyle = '#ff7a0a'; g.fillText('9', 0, 20); g.shadowBlur = 0;
-  g.globalAlpha = 0.45 * glow; g.fillStyle = '#fff3a0'; g.fillText('9', -8, 8); g.restore(); };
+const nopeX = (p, t) => { const g = p.g; g.save(); g.translate(300, 500); const s = bk(Math.min(1, t * 2.5), 2.2); g.scale(s, s); g.rotate(-0.1); g.lineCap = 'round';
+  for (const [w, c] of [[70, INK], [46, '#e8463a']]) { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); g.moveTo(-150, -150); g.lineTo(150, 150); g.moveTo(150, -150); g.lineTo(-150, 150); g.stroke(); } g.restore(); };
 
-// =============================== 1. 2003 OFFICE (266-471) ===============================
-const LB = (x, y, z) => [100 + x, y, z];
-shot(6, { at: 266, set: 'lab', light: 'lab', flash: 0.95, note: 'Time jump (flash) to 2003: two researchers, name tents MIT / CHICAGO, catalogs A B C (same dress), envelopes to OUTGOING; tilt to the three catalogs, push into catalog B.',
-  cam: hcam([[266, LB(0.08, 1.55, 2.38), LB(0, 1.15, -1.5), 46], [380, LB(-0.02, 1.5, 1.95), LB(0, 1.02, -1.5), 47], [418, LB(0, 1.42, 1.6), LB(0, 0.84, -1.2), 54], [445, LB(0, 1.4, 1.38), LB(0, 0.83, -1.2), 54, 0, 'stop'],
-    [446, LB(0, 1.04, -0.02), LB(0, 0.9, -0.66), 42, 0, 'stop'], [471, LB(0, 0.99, -0.16), LB(0, 0.88, -0.66), 40]]), noFix: true,
-  focus: (k) => k.f < 400 ? LB(0, 1.2, -1.55) : LB(0, 0.88, -0.65),
-  w: (k) => { const f = k.f; return { lab: { cats: pop(f, 403, 9), tent: [clamp((f - 347) / 12), clamp((f - 372) / 12)] } }; },
-  ov: (k) => { const f = k.f; return f >= 296 && f < 336 ? { year: '2003', ya: clamp((f - 296) / 8) * (1 - sstep(328, 335, f)) + (f >= 328 ? 0 : 0) } : null; },
+// ---------- the board over time (all shots read the same function) ----------
+const flipTo = (f, f0, len, v) => (f < f0 ? null : v * smooth(clamp((f - f0) / len)));
+const hiAt = (f, f0, len = 40) => (f < f0 ? 0 : f < f0 + len ? Math.min(1, (f - f0) / 6) : Math.max(0, 1 - (f - f0 - len) / 12));
+const boardAt = (f) => { const V = [[flipTo(f, 497, 15, 60), flipTo(f, 1017, 13, 24)], [flipTo(f, 612, 15, 94), flipTo(f, 1038, 12, 42)], [flipTo(f, 768, 15, 93), flipTo(f, 984, 12, 24)]];
+  const same = sstep(1024, 1034, f), H = [[hiAt(f, 497), Math.max(hiAt(f, 1017, 20), same)], [hiAt(f, 612), hiAt(f, 1038, 14) * 0.6], [hiAt(f, 768), Math.max(hiAt(f, 984), same)]];
+  const R_ = '#e0463a'; return { v: V.map((r) => r.map((x) => (x == null ? null : q(x, 2)))), hi: H.map((r) => r.map((x) => q(x, 2))), hc: [['#f2c23a', R_], ['#3aa05a', '#3aa05a'], ['#f2c23a', R_]], colA: [1, q(0.35 + 0.65 * sstep(906, 916, f), 2)], same: q(same, 2) }; };
+// copier state
+const copAt = (f) => { let scan = null, glow = 0, out = 2, press = 0, count = 2, ready = 1;
+  if (f < 300) { press = pulse(f, 132, 8); const s = (f - 134) / 18; if (s >= 0 && s <= 1) { scan = -1 + 2 * s; glow = 1.8 * Math.sin(Math.PI * s); ready = (f >> 2) % 2; } out = 2 + (f >= 142) + (f >= 147) + (f >= 152); count = out; }
+  return { lid: 0, scan, glow: q(glow, 2), out, press: q(press, 2), count, ready }; };
+
+// =============================== 0. HOOK: HE CUTS THE LINE WITH A DUMB EXCUSE (0-162) ===============================
+shot(0, { at: 0, set: 'lib', light: 'lib', note: 'Frame 0: the line-cutter leans in at the front of the copier line with 5 pages up and a bubble "...BECAUSE I HAVE TO MAKE COPIES!" — the woman at the copier and the queue happily wave him through. He takes the copier; "And it worked": scan flash, copies drop into the tray, thumbs up.',
+  cam: hcam([[0, ...C0], [70, [0.3, 1.52, 1.45], [-0.3, 1.2, -2.5], 46], [120, [-0.05, 1.5, 0.9], [-0.66, 1.2, -2.7], 46], [162, [-0.1, 1.52, 0.75], [-0.66, 1.25, -2.7], 46]]), noFix: true,
+  focus: (k) => k.f < 60 ? [-0.3, 1.4, -2.0] : [-0.6, 1.3, -2.7], kicks: [[139, 0.35]],
+  w: (k) => ({ cop: copAt(k.f), board: boardAt(0) }),
+  act: (k, A) => { const f = k.f, u = sstep(14, 58, f); let c;
+    if (f < 120) c = { ...CUTO, expr: f < 75 ? 'smug' : 'wink', facing: lerp(-0.55, -0.2, u) }; else if (f < 134) c = { expr: 'smug', R: 'reach', lift: 0.1, prop: 'sheets', pages: 5, propHand: 'L', facing: -0.6 }; else c = { expr: 'cheer', R: 'up', L: 'hold', prop: 'sheets', pages: 5, propHand: 'L', facing: 0.2 };
+    if (f < 3) c.blink = 0; A('cutter', lerp3(CUT0, SPOT, u), c, { dy: 0.09 * pulse(f, 137, 12) });
+    const w = sstep(10, 50, f); const s = f < 3 ? { ...SUBO, blink: 0 } : f < 120 ? { ...SUBO, facing: lerp(0.55, 0.6, w) } : { expr: 'smile', L: 'hip', R: 'hold', prop: 'sheets', pages: 30, label: false, facing: 0.5 };
+    A('subj', lerp3(W0, ASIDE, w), s, { dy: 0 });
+    Q.forEach((p, i) => { const o = { ...QO[i] }; if (f < 3) o.blink = 0; if (f > 60 && f < 90 && i === 1) o.headTilt = 6 * Math.sin((f - 60) / 30 * Math.PI); A(['q1', 'q2', 'q3'][i], p, o); }); },
+  fx: (k, FX, pp0, T) => { const pp = (a, b, c, d, f0, l) => pp0(a, b, c, d, f0 - k.S.a, l); const f = k.f, cp = lerp3(CUT0, SPOT, sstep(14, 58, f));
+    bubbleFX(FX, [cp[0], 2.14, cp[2] + 0.02], { lines: ['BECAUSE I HAVE', 'TO MAKE COPIES!'], hi: 'BECAUSE', pop: f < 120 ? 1 : 1 - clamp((f - 120) / 8), big: q(0.25 * pulse(f, 85, 16), 2), tail: -0.3 }, 0.7);
+    pp('ok', T.fxSparkle, [-0.62, 1.12, -3.2], 0.16, 138, 18); pp('ok2', T.fxSparkle, [-0.35, 1.3, -3.1], 0.12, 146, 16);
+    for (let i = 0; i < 4; i++) { const f0 = 139 + i * 4, u = (f - f0) / 22; if (u >= 0 && u <= 1) { const P = [-0.78 + i * 0.12 + 0.3 * u * (i % 2 ? 1 : -1), 1.0 + 0.85 * Math.sin(Math.PI * Math.min(1, u * 0.85)) + 0.1 * u, -3.0 + 0.35 * u]; FX('cp' + i + q(u, 2), (p) => copySheet(p, u, i), P, 0.21, { order: 6 }); } } } });
+// a fresh copy flying out of the copier (fluttering sheet)
+const copySheet = (p, u, i) => { const g = p.g; g.save(); g.translate(300, 500); g.rotate((i % 2 ? 1 : -1) * (0.3 + 1.6 * u)); g.scale(1, 0.75 + 0.25 * Math.cos(u * 12 + i)); g.lineJoin = 'round';
+  g.fillStyle = '#fffdf6'; g.strokeStyle = INK; g.lineWidth = 16; g.beginPath(); g.roundRect(-150, -200, 300, 400, 10); g.fill(); g.stroke(); g.fillStyle = '#8a96a8'; for (let k = 0; k < 6; k++) g.fillRect(-100, -130 + k * 48, k % 2 ? 140 : 200, 14); g.restore(); };
+
+// =============================== 1. RE-HOOK: "IT WASN'T LUCK. IT WAS ONE WORD." (163-229) ===============================
+const RB = [SPOT[0], 2.14, SPOT[2] + 0.02];
+shot(3, { at: 163, set: 'lib', light: 'lib', note: 'Freeze-feel: scene desaturates, camera rises to the bubble; on "luck" the other words fall out; on "one word" BECAUSE grows and glows. White flash out to 1978.',
+  lmod: { sat: 0.35, vig: 0.42 }, cam: hcam([[163, [-0.1, 1.52, 0.75], [-0.66, 1.25, -2.7], 46], [180, [-0.15, 1.98, 0.7], [-0.2, 1.98, -2.7], 42], [229, [-0.18, 2.0, 0.45], [-0.2, 2.02, -2.7], 41]]), noFix: true,
+  focus: RB, kicks: [[37, 0.3]],
+  w: (k) => ({ cop: copAt(160), board: boardAt(0) }),
+  act: (k, A) => { const f = k.f; A('cutter', SPOT, { expr: f < 195 ? 'cheer' : 'wow', R: f < 195 ? 'up' : 'hip', L: 'hold', prop: 'sheets', pages: 5, propHand: 'L', facing: 0.2 }); A('subj', ASIDE, { expr: 'smile', L: 'hip', R: 'hold', prop: 'sheets', pages: 30, label: false, facing: 0.5 }); },
+  fx: (k, FX, pp0, T) => { const pp = (a, b, c, d, f0, l) => pp0(a, b, c, d, f0 - k.S.a, l); const f = k.f; bubbleFX(FX, RB, { lines: ['BECAUSE I HAVE', 'TO MAKE COPIES!'], hi: 'BECAUSE', pop: 1, drop: q(clamp((f - 174) / 22), 2), big: q(sstep(197, 208, f), 2), tail: -0.5 }, 0.6);
+    pp('w1', T.fxSparkle, [RB[0] - 0.25, RB[1] + 0.12, RB[2] + 0.05], 0.1, 205, 16); pp('w2', T.fxSparkle, [RB[0] + 0.3, RB[1] - 0.05, RB[2] + 0.05], 0.09, 209, 16); } });
+
+// =============================== 2. 1978: PSYCHOLOGISTS SEND A STRANGER TO THE COPIER (230-388) ===============================
+const PA = [2.05, 0, -0.5], PB = [2.5, 0, -0.32], STR0 = [1.55, 0, -0.85];
+shot(5, { at: 230, set: 'lib', light: 'lib78', flash: 0.95, note: 'Time jump (flash) to 1978: two fictional psychologists peek from behind a book stack with a clipboard; one nudges the stranger (same guy) toward the library copier where a woman is copying.',
+  cam: hcam([[230, [2.4, 1.5, 3.1], [1.95, 1.25, -1.0], 46], [305, [2.3, 1.5, 2.9], [1.85, 1.25, -1.0], 46], [340, [1.85, 1.5, 2.55], [0.85, 1.22, -1.75], 46], [388, ...C2S]]), noFix: true,
+  focus: (k) => k.f < 320 ? [2.25, 1.35, -0.45] : [lerp(STR0[0], STR[0], sstep(315, 372, k.f)), 1.35, lerp(STR0[2], STR[2], sstep(315, 372, k.f))],
+  w: (k) => ({ cop: copAt(400), board: boardAt(0) }),
+  ov: (k) => { const f = k.f; const o = {}; if (f >= 232 && f < 286) { o.year = '1978'; o.ya = clamp((f - 232) / 8) * (1 - sstep(278, 285, f)); } if (f >= 240 && f < 388) { o.fact = 'Langer, Blank & Chanowitz, 1978'; o.fa = clamp((f - 240) / 8) * (1 - sstep(378, 387, f)); } return o.year || o.fact ? o : null; },
   act: (k, A) => { const f = k.f; let a, b;
-    if (f < 347) a = { expr: 'focus', R: 'hold', prop: 'catalog', catL: 'A', facing: 0.3 }; else if (f < 372) a = { expr: 'proud', R: 'wave', wv: f * 0.55, L: 'hip', facing: 0.2 };
-    else if (f < 432) a = { expr: 'smile', R: 'hold', prop: 'catalog', catL: 'A', facing: 0.3 }; else a = { expr: 'happy', R: 'pointDown', facing: 0.4 };
-    if (f < 372) b = { expr: 'focus', R: 'hold', prop: 'envelope', facing: -0.3 }; else if (f < 391) b = { expr: 'proud', R: 'thumb', facing: -0.1 };
-    else if (f < 428) b = { expr: 'happy', R: 'out', prop: 'envelope', facing: 0.5 }; else b = { expr: 'smile', L: 'hip', R: 'pointDown', facing: -0.4 };
-    A('resA', L_.resA, a); A('resB', L_.resB, b, { dy: 0.02 * pulse(f, 373, 10) }); },
-  fx: (k, FX, pp, T) => { const f = k.f; pp('mit', T.fxSparkle, LB(-0.53, 0.86, -0.6), 0.12, 82, 18); pp('chi', T.fxSparkle, LB(0.53, 0.86, -0.6), 0.12, 107, 18);
-    for (let i = 0; i < 3; i++) { const f0 = 393 + i * 8, u = (f - f0) / 16; if (u >= 0 && u <= 1) FX('env' + i + q(u, 2), (p) => T.fxEnv(p, u * 5 + i), lerp3(LB(0.72, 1.12, -1.35), LB(1.5, 1.75 - i * 0.12, -0.3), eo(u)), 0.16); }
-    for (let i = 0; i < 3; i++) { pp('cs' + i, T.fxSparkle, LB(-0.27 + 0.27 * i, 0.98, -0.63), 0.08, 143 + i * 2, 16); pp('cz' + i, T.fxSparkle, LB(-0.24 + 0.27 * i, 0.95, -0.62), 0.07, 171 + i * 3, 14); } } });
+    a = f < 300 ? { expr: 'focus', R: 'hold', prop: 'clipboard', facing: -0.6 } : { expr: 'smug', R: 'hold', prop: 'clipboard', facing: -0.6 };
+    b = f < 285 ? { expr: 'smug', L: 'hip', facing: -0.5 } : f < 330 ? { expr: 'proud', R: 'point', facing: -0.7 } : { expr: 'smug', R: 'thumb', facing: -0.4 };
+    A('psyA', PA, a); A('psyB', PB, b);
+    const u = sstep(312, 372, f); const c = f < 312 ? { expr: 'hopeful', R: 'hold', prop: 'sheets', pages: 5, facing: -0.3 } : { expr: 'smug', R: 'hold', prop: 'sheets', pages: 5, facing: -0.7, step: 0 };
+    A('cutter', lerp3(STR0, STR, u), c);
+    A('subj', S0, { expr: 'focus', R: 'hold', prop: 'sheets', pages: 30, label: false, facing: -0.5 }); },
+  fx: (k, FX, pp0, T) => { const pp = (a, b, c, d, f0, l) => pp0(a, b, c, d, f0 - k.S.a, l); pp('cm', T.fxSparkle, [-0.55, 1.05, -3.1], 0.14, 353, 18); pp('cb', T.fxSparkle, [2.2, 1.3, -0.4], 0.1, 300, 14); } });
 
-// =============================== 2. SAME DRESS / PRICES / SALES COUNTERS (472-775) ===============================
-const cntAt = (f) => [16 * smooth(clamp((f - 602) / 29)), f < 720 ? 0 : f < 736 ? 15 * clamp((f - 720) / 16) : 15 + 6 * eo(clamp((f - 736) / 13)), 17 * smooth(clamp((f - 663) / 23))];
-const DISPW = (f, extra = {}) => ({ mq: { tags: [pop(f, 497), pop(f, 532), pop(f, 559)], glow39: extra.glow39 || 0 }, cnt: cntAt(f), cntWin: sstep(748, 756, f), dspL: 2.2 });
-shot(9, { at: 472, set: 'shop', light: 'disp', wipe: 'page', wd: 0.55, note: 'Catalog page wipe -> the display: 3 mannequins, same teal dress. Tags pop on $34 / $39 / $44; pull back wide; flip counters tick 16 (left), 17 (right), then the $39 one runs past both to 21.',
-  cam: hcam([[472, [1.48, 1.7, -1.55], [1.7, 1.6, -4.85], 46], [500, [1.64, 1.7, -1.6], [1.72, 1.6, -4.85], 46], [535, [2.38, 1.7, -1.62], [2.4, 1.6, -4.85], 46], [562, [3.1, 1.7, -1.62], [3.1, 1.6, -4.85], 46],
-    [600, [2.42, 1.72, 0.22], [2.4, 1.72, -4.85], 42], [634, [2.25, 1.72, 0.12], [2.3, 1.72, -4.85], 42], [689, [2.56, 1.72, 0.06], [2.5, 1.72, -4.85], 42], [718, [2.44, 1.72, 0.0], [2.4, 1.74, -4.85], 42],
-    [750, [2.4, 1.8, -0.72], [2.4, 1.86, -4.85], 42, 3], [775, [2.4, 1.74, -0.25], [2.4, 1.76, -4.85], 42, 1]]), noFix: true,
-  focus: (k) => k.f < 590 ? [lerp(1.7, 3.1, clamp((k.f - 500) / 62)), 1.6, -4.8] : [2.4, 2.0, -4.85], cinf: undefined, kicks: [[277, 0.3]],
-  w: (k) => DISPW(k.f), ov: (k) => { const f = k.f; return f >= 482 && f < 606 ? { fact: 'Anderson & Simester, 2003', fa: clamp((f - 482) / 8) * (1 - sstep(596, 605, f)) } : null; },
-  fx: (k, FX, pp, T) => { [497, 532, 559].forEach((f0, i) => pp('tp' + i, T.fxSparkle, [MTAG[i][0] + 0.08, MTAG[i][1] + 0.12, MTAG[i][2] + 0.05], 0.12, f0 - 472, 16));
-    pp('c16', T.fxSparkle, [BRD[0][0] + 0.2, BRD[0][1] + 0.15, -4.7], 0.16, 631 - 472, 14); pp('c17', T.fxSparkle, [BRD[2][0] + 0.2, BRD[2][1] + 0.15, -4.7], 0.16, 686 - 472, 14);
-    pp('c21', (p, t) => shockLines(p, t), [BRD[1][0], BRD[1][1] - 0.02, -4.7], 0.5, 748 - 472, 16); pp('cf', (p, t) => T.fxConfetti(p, t, 3), [BRD[1][0], BRD[1][1] - 0.2, -4.6], 0.8, 749 - 472, 26); } });
+// =============================== 3. "FIVE PAGES ... ASKED TO GO FIRST ... NO REASON: 60%" (389-541) ===============================
+const DSP = (f, ex = {}) => ({ cop: copAt(400), board: boardAt(f), ...ex });
+const subjStudy = (expr, extra = {}) => ({ expr, R: 'hold', prop: 'sheets', pages: 30, label: false, facing: 0.5, ...extra });
+shot(8, { at: 389, set: 'lib', light: 'lib78', note: 'Two-shot at the copier: he shows his 5 pages, asks to go first (bubble, NO REASON chip); whip to the board: 5 PAGES / NO REASON flips to 60%.',
+  cam: hcam([[389, ...C2S], [480, [-0.12, 1.46, 0.9], [-0.42, 1.22, -2.5], 46], [490, [-0.25, 1.46, 0.85], [-0.7, 1.25, -2.6], 46, 0, 'stop'], [499, [-2.62, 1.45, 0.0], [-2.75, 1.4, -4.16], 46, -2, 'stop'], [541, [-2.62, 1.45, -0.25], [-2.75, 1.4, -4.16], 46, 0]]), noFix: true,
+  focus: (k) => k.f < 492 ? [-0.3, 1.35, -2.45] : B_.board, kicks: [[123, 0.25]],
+  w: (k) => DSP(k.f),
+  act: (k, A) => { const f = k.f; const c = f < 426 ? { expr: 'hopeful', R: 'up', prop: 'sheets', pages: 5, fan: q(sstep(392, 404, f), 2), facing: -0.6 } : { expr: 'hopeful', R: 'point', L: 'hold', prop: 'sheets', pages: 5, propHand: 'L', facing: -0.6 };
+    A('cutter', STR, c); A('subj', S0, subjStudy(f < 464 ? 'focus' : f < 494 ? 'puzzled' : 'meh', { facing: 0.5 })); },
+  fx: (k, FX, pp0, T) => { const pp = (a, b, c, d, f0, l) => pp0(a, b, c, d, f0 - k.S.a, l); const f = k.f; pp('p5', T.fxSparkle, [STR[0] + 0.2, 1.75, STR[2] + 0.05], 0.1, 396, 14);
+    if (f >= 426 && f < 492) bubbleFX(FX, BUB(), { lines: ['EXCUSE ME,', 'MAY I GO FIRST?'], pop: q(clamp((f - 426) / 7), 2), tail: 0.95, badge: f >= 466 ? { t: 'NO REASON', c: '#5a6688' } : null }, 0.6);
+    pp('b60', (p, t) => shockLines(p, t, '#f2c23a', 12), [B_.board[0] - 0.33, B_.board[1] + 0.34, B_.board[2] + 0.06], 0.32, 512, 14); } });
 
-// =============================== 3. "SOLD MORE" — SHOPPER SHOCKED, THE 9 ON $39 GLOWS (776-885) ===============================
-const SHPD = [1.55, 0, -2.9];
-shot(19, { at: 776, set: 'shop', light: 'disp', note: 'Whip from the counters to the shopper (low angle, dutch): googly shock on "more" f815; camera glides past her to the $39 tag, its 9 glows on "nine" f865.',
-  cam: hcam([[776, [2.4, 1.74, -0.25], [2.4, 1.76, -4.85], 42, 1], [792, [0.3, 1.95, 0.2], [2.3, 1.05, -4.8], 50, -4], [834, [0.36, 1.92, 0.04], [2.3, 1.05, -4.8], 50, -5], [851, [2.45, 1.85, -0.3], [2.45, 1.42, -4.7], 46, -3],
-    [872, [2.52, 1.52, -3.86], [2.47, 1.5, -4.68], 40, -2], [885, [2.52, 1.51, -3.95], [2.47, 1.5, -4.68], 40, -1.5]]), noFix: true,
-  focus: (k) => k.f < 840 ? [SHPD[0], 1.45, SHPD[2]] : MTAG[1], kicks: [[39, 0.45]],
-  w: (k) => DISPW(k.f, { glow39: sstep(858, 865, k.f) }),
-  act: (k, A) => { const f = k.f; let o; if (f < 812) o = { expr: 'skeptic', L: 'hip', facing: 0.5 }; else if (f < 846) o = { expr: 'shocked', L: 'up', R: 'up', facing: 0.2 }; else o = { expr: 'sweat', L: 'cheek', R: 'cheek', facing: 0.4 };
-    A('shopper', SHPD, o, { dy: 0.06 * pulse(f, 812, 12) }); },
-  fx: (k, FX, pp, T) => { pp('sh', (p, t) => shockLines(p, t, '#ffffff', 16), [SHPD[0], 1.48, SHPD[2] - 0.1], 0.62, 812 - 776, 14); pp('n9', T.fxSparkle, [MTAG[1][0] + 0.05, MTAG[1][1] + 0.02, MTAG[1][2] + 0.04], 0.09, 861 - 776, 18); } });
+// =============================== 4. REAL REASON: "BECAUSE I'M IN A RUSH" → 94% (542-650) ===============================
+shot(12, { at: 542, set: 'lib', light: 'lib78', note: 'Whip back to the two-shot: he checks the time, sweating; bubble "BECAUSE I\'M IN A RUSH!" (REAL chip); she softens and steps aside; whip to the board: 94%.',
+  cam: hcam([[542, [-0.6, 1.46, 0.8], [-0.7, 1.25, -2.6], 46, 2], [552, ...C2S], [598, [-0.12, 1.46, 0.9], [-0.42, 1.22, -2.5], 46, 0, 'stop'], [608, [-2.62, 1.45, 0.0], [-2.75, 1.4, -4.16], 46, -2, 'stop'], [650, [-2.62, 1.45, -0.25], [-2.75, 1.4, -4.16], 46]]), noFix: true,
+  focus: (k) => k.f < 602 ? [-0.3, 1.35, -2.45] : B_.board, kicks: [[70, 0.2]],
+  w: (k) => DSP(k.f),
+  act: (k, A) => { const f = k.f; A('cutter', STR, { expr: f < 572 ? 'worried' : 'sweat', R: f < 572 ? 'hold' : 'up', L: 'hold', prop: 'sheets', pages: 5, propHand: 'L', facing: -0.6 }, { dy: 0.02 * Math.abs(Math.sin(f * 0.5)) * (f > 548 && f < 600 ? 1 : 0) });
+    A('subj', f < 590 ? S0 : lerp3(S0, [-1.05, 0, -2.52], sstep(590, 604, f)), f < 586 ? subjStudy('focus') : { expr: 'soft', R: 'offer', L: 'hold', prop: 'sheets', pages: 30, label: false, propHand: 'L', facing: 0.55 }); },
+  fx: (k, FX, pp0, T) => { const pp = (a, b, c, d, f0, l) => pp0(a, b, c, d, f0 - k.S.a, l); const f = k.f; pp('clk', clockDraw, [STR[0] + 0.3, 1.55, STR[2] + 0.12], 0.16, 547, 30);
+    if (f >= 572 && f < 604) bubbleFX(FX, BUB(), { lines: ['BECAUSE', "I'M IN A RUSH!"], hi: 'BECAUSE', pop: q(clamp((f - 572) / 7), 2), tail: 0.95, badge: { t: 'REAL', c: '#3aa05a' } }, 0.6);
+    pp('b94', (p, t) => shockLines(p, t, '#3aa05a', 12), [B_.board[0] - 0.33, B_.board[1] + 0.06, B_.board[2] + 0.06], 0.32, 627, 14); } });
 
-// =============================== 4. MANAGER HANGS .99 TAGS / SHOPPER HUGS BAGS (886-1040) ===============================
-const mgrX = (f) => lerp(-4.1, -1.2, smooth(clamp((f - 887) / 64)) * 0.25 + clamp((f - 887) / 64) * 0.75);
-const RTF = RTAG.map((p, i) => { if (i === 6) return 957; for (let f = 887; f < 960; f++) if (mgrX(f) - 0.32 >= p[0]) return f; return 957; });
-shot(21, { at: 886, set: 'shop', light: 'shop', wipe: 'rack', wd: 0.6, note: 'Hidden cut through hanging clothes -> the face-out rail: the smug manager walks along hanging .99 tags (pop, pop, pop); turns to camera on "Not to save you money"; the shopper bounces in hugging bags, hearts.',
-  cam: hcam([[886, [-3.75, 1.55, 0.75], [-3.75, 1.28, -2.4], 44], [930, [-2.25, 1.56, 0.62], [-1.85, 1.28, -2.4], 44], [958, [-0.15, 1.62, 0.6], [-1.62, 1.32, -2.15], 48], [990, [-1.0, 1.52, 0.6], [-1.22, 1.32, -1.85], 42],
-    [1016, [-0.85, 1.52, 0.72], [-0.92, 1.3, -1.7], 42], [1040, [-0.72, 1.52, 0.8], [-0.8, 1.28, -1.7], 42]]), noFix: true,
-  focus: (k) => k.f < 990 ? [mgrX(k.f), 1.4, -1.85] : [-0.84, 1.35, -1.6],
-  w: (k) => ({ rail: RTF.map((f0) => pop(k.f, f0, 6)) }),
-  act: (k, A) => { const f = k.f, mx = mgrX(f); let m;
-    if (f < 951) m = { expr: 'smug', L: 'reach', lift: 0.0, prop: 'tagHand', propHand: 'L', tagTxt: '$.99', facing: 0.6 };
-    else if (f < 960) m = { expr: 'smug', R: 'reach', lift: 0.1, facing: 0.6 };
-    else if (f < 1000) m = { expr: 'smug', R: 'thumb', L: 'hip', facing: 0 }; else m = { expr: 'laughR', L: 'hip', R: 'hip', facing: 0.3 };
-    A('manager', [mx, 0, -1.85], m);
-    if (f >= 992) { const u = clamp((f - 992) / 24); const x = lerp(0.3, -0.56, smooth(u)); A('shopper', [x, 0, lerp(-1.15, -1.35, u)], { expr: 'blushGrin', L: 'belly', R: 'belly', prop: 'bags', propAt: [0, 120], facing: -0.3, step: 0 }, { dy: f > 1016 ? 0.035 * Math.abs(Math.sin((f - 1016) * 0.28)) : 0 }); } },
-  fx: (k, FX, pp, T) => { RTF.forEach((f0, i) => pp('rt' + i, T.fxSparkle, [RTAG[i][0] + 0.05, RTAG[i][1] + 0.1, RTAG[i][2] + 0.06], 0.08, f0 - 886, 12));
-    pp('h1', (p, t) => T.fxHearts(p, t, 6), [-0.5, 1.75, -1.3], 0.45, 1004 - 886, 30); pp('h2', (p, t) => T.fxHearts(p, t, 5), [-0.45, 1.8, -1.3], 0.42, 1022 - 886, 18); pp('s1', T.fxSparkle, [-0.3, 1.4, -1.25], 0.12, 1012 - 886, 16); } });
+// =============================== 5. FAKE REASON: "BECAUSE I HAVE TO MAKE COPIES" — "WELL... OBVIOUSLY." → 93% (651-807) ===============================
+shot(15, { at: 651, set: 'lib', light: 'lib78', note: 'Whip back: smug, he gives the fake reason (FAKE chip). She deadpans to camera holding her own copies ("Well... obviously."), then cheerfully lets him go anyway; whip to the board: 93% with shock lines.',
+  cam: hcam([[651, [-0.6, 1.46, 0.8], [-0.7, 1.25, -2.6], 46, 2], [661, ...C2S], [726, [-0.12, 1.46, 0.9], [-0.42, 1.22, -2.5], 46, 0, 'stop'], [738, [-0.72, 1.42, 0.45], [-0.85, 1.25, -2.66], 46], [762, [-0.74, 1.42, 0.3], [-0.85, 1.26, -2.66], 46, 0, 'stop'],
+    [771, [-2.62, 1.45, 0.0], [-2.75, 1.4, -4.16], 46, 2, 'stop'], [807, [-2.62, 1.45, -0.25], [-2.75, 1.4, -4.16], 46]]), noFix: true,
+  focus: (k) => k.f < 728 ? [-0.3, 1.35, -2.45] : k.f < 766 ? [S0[0], 1.3, S0[2]] : B_.board, kicks: [[117, 0.35]],
+  w: (k) => DSP(k.f),
+  act: (k, A) => { const f = k.f; A('cutter', STR, { expr: f < 683 ? 'wink' : 'smug', R: f < 683 ? 'thumb' : 'up', L: 'hold', prop: 'sheets', pages: 5, propHand: 'L', facing: -0.6 });
+    let s = f < 730 ? subjStudy('focus') : f < 762 ? { expr: 'meh', R: 'up', prop: 'sheets', pages: 30, label: false, facing: 0 } : { expr: 'happy', R: 'offer', L: 'hold', prop: 'sheets', pages: 30, label: false, propHand: 'L', facing: 0.55 };
+    A('subj', S0, s, { dy: 0.04 * pulse(f, 762, 10) }); },
+  fx: (k, FX, pp0, T) => { const pp = (a, b, c, d, f0, l) => pp0(a, b, c, d, f0 - k.S.a, l); const f = k.f; if (f >= 683 && f < 730) bubbleFX(FX, BUB(), { lines: ['BECAUSE I HAVE', 'TO MAKE COPIES.'], hi: 'BECAUSE', pop: q(clamp((f - 683) / 7), 2), tail: 0.95, badge: { t: 'FAKE', c: '#e0463a' } }, 0.6);
+    pp('b93', (p, t) => shockLines(p, t, '#f2c23a', 14), [B_.board[0] - 0.33, B_.board[1] - 0.22, B_.board[2] + 0.06], 0.36, 783, 16); pp('cf', (p, t) => T.fxConfetti(p, t, 3), [B_.board[0], B_.board[1] + 0.3, B_.board[2] + 0.2], 0.7, 783, 24); } });
 
-// =============================== 5. LOOP: BACK TO THE BAIT (1041-1183 == frame 0) ===============================
-shot(24, { at: 1041, set: 'shop', light: 'shop', wipe: 'rack', wd: 0.6, wdir: -1, note: 'Hidden cut through clothes -> the hook table again; the shopper walks back in, settles, and her hand rises toward the $9.99 tag; camera glides into the exact frame-0 framing (seamless loop).',
-  cam: hcam([[1041, [-0.3, 1.62, 3.55], [-0.8, 1.3, 0.3], 44], [1105, [-1.3, 1.53, 3.4], [-1.22, 1.29, 0.4], 42], [1183, ...C0]]), noFix: true,
-  focus: (k) => k.f < 1110 ? [-0.8, 1.4, 0.4] : TAG, cinf: undefined,
-  w: (k) => { const t = tagAt(k.f); return { tag: { ...t, glow: 0.35 * pulse(k.f, 1066, 16) } }; },
-  act: (k, A) => { const f = k.f; const u = clamp((f - 1036) / 66); const pos = lerp3([-0.25, 0, 0.25], SHP0, smooth(u)); let o;
-    if (f < 1104) o = { expr: 'smile', facing: -0.4 }; else { const r = sstep(1104, 1183, f); o = { expr: f < 1140 ? 'smile' : 'hopeful', L: 'reach', lift: lerp(-1.6, LIFT0, r), facing: -0.5 }; }
-    if (f > TOTAL - 4) o.blink = 0; A('shopper', pos, o); },
-  fx: (k, FX, pp, T) => { pp('rg', T.fxSparkle, [TAG[0] + 0.03, TAG[1] + 0.52, TAG[2] + 0.03], 0.09, 1109 - 1041, 16); pp('rg2', T.fxSparkle, [TAG[0] + 0.12, TAG[1] - 0.02, TAG[2] + 0.03], 0.1, 1066 - 1041, 16); } });
+// =============================== 6. "YOUR BRAIN HEARS 'BECAUSE'... AND STOPS CHECKING THE REASON." (808-905) ===============================
+const TB = [-0.42, 2.1, -2.55];
+shot(19, { at: 808, set: 'lib', light: 'lib78', note: 'Medium on the woman, dazed autopilot smile; a thought bubble: BECAUSE slides into her brain -> big green YES stamp; the reason slip floats past a sleeping CHECK magnifier straight into the bin.',
+  cam: hcam([[808, [-0.35, 1.62, 0.45], [-0.62, 1.6, -2.6], 44], [905, [-0.38, 1.62, 0.15], [-0.62, 1.6, -2.6], 44]]), noFix: true,
+  focus: [-0.62, 1.6, -2.6], kicks: [[25, 0.3]],
+  w: (k) => DSP(k.f),
+  act: (k, A) => { const f = k.f; A('subj', S0, { expr: f < 830 ? 'smile' : f < 862 ? 'happy' : 'dazed', R: 'hold', prop: 'sheets', pages: 30, label: false, facing: 0.4 }); },
+  fx: (k, FX) => { const f = k.f; const o = { pop: q(clamp((f - 808) / 8), 2), tin: q(clamp((f - 815) / 16), 2), yes: q(clamp((f - 830) / 10), 2), slip: q(clamp((f - 852) / 34), 2), zz: q(clamp((f - 862) / 40), 2) };
+    FX('think' + JSON.stringify(o), (p) => thinkDraw(p, o), TB, 0.62, { order: 6 }); } });
+
+// =============================== 7. TWENTY PAGES: THE FAKE REASON FLOPS → 24% = NO REASON (906-1063) ===============================
+shot(21, { at: 906, set: 'lib', light: 'lib78', wipe: 'books', wd: 0.55, note: 'Book-cart wipe; he comes back with a fat 20-page stack: same fake reason, she crosses her arms (NOPE, the bubble sags). Whip to the board: 20 PAGES / FAKE 24% then NO REASON 24% (SAME), REAL 42% shown quietly.',
+  cam: hcam([[906, [0.05, 1.46, 1.15], [-0.42, 1.2, -2.5], 46], [970, [-0.1, 1.46, 0.9], [-0.42, 1.22, -2.5], 46, 0, 'stop'], [980, [-2.62, 1.45, 0.0], [-2.75, 1.4, -4.16], 46, -2, 'stop'], [1063, [-2.62, 1.45, -0.35], [-2.75, 1.4, -4.16], 46]]), noFix: true,
+  focus: (k) => k.f < 974 ? [-0.3, 1.35, -2.45] : B_.board, kicks: [[7, 0.2], [53, 0.3]],
+  w: (k) => DSP(k.f),
+  act: (k, A) => { const f = k.f; A('cutter', STR, { expr: f < 944 ? 'hopeful' : f < 958 ? 'smug' : 'sadR', R: 'up', prop: 'sheets', pages: 20, fan: q(sstep(908, 920, f), 2), facing: -0.6 }, { dy: 0.04 * pulse(f, 910, 10) });
+    A('subj', S0, f < 952 ? subjStudy('skeptic') : { expr: 'stubborn', L: 'cross', R: 'cross', facing: 0.45 }, { dy: 0.03 * pulse(f, 952, 8) }); },
+  fx: (k, FX, pp0, T) => { const pp = (a, b, c, d, f0, l) => pp0(a, b, c, d, f0 - k.S.a, l); const f = k.f; if (f >= 944 && f < 977) bubbleFX(FX, BUB(), { lines: ['BECAUSE I HAVE', 'TO MAKE COPIES.'], hi: 'BECAUSE', pop: q(clamp((f - 944) / 6), 2), sag: q(sstep(958, 972, f), 2), tail: 0.95, badge: { t: 'FAKE', c: '#e0463a' } }, 0.6);
+    pp('nx', nopeX, [S0[0] + 0.02, 1.92, S0[2] + 0.12], 0.22, 954, 24); pp('p20', T.fxSparkle, [STR[0] + 0.2, 1.8, STR[2] + 0.05], 0.1, 912, 14);
+    pp('b24', (p, t) => shockLines(p, t, '#e0463a', 12), [B_.board[0] + 0.33, B_.board[1] - 0.22, B_.board[2] + 0.06], 0.3, 996, 14); pp('b24b', (p, t) => shockLines(p, t, '#e0463a', 12), [B_.board[0] + 0.33, B_.board[1] + 0.34, B_.board[2] + 0.06], 0.3, 1030, 14); } });
+
+// =============================== 8. "SO NEXT TIME YOU HEAR 'BECAUSE'... CHECK THE REASON." → LOOP (1064-1203 == frame 0) ===============================
+shot(25, { at: 1064, set: 'lib', light: 'lib', wipe: 'books', wd: 0.55, wdir: -1, note: 'Book-cart wipe back to today: he tries again ("BECAUSE..."), she checks the reason with a magnifier. Wipe at 1147: the copier line again; he walks in past the queue into the exact frame-0 pose (seamless loop).',
+  cam: hcam([[1064, [0.05, 1.46, 1.15], [-0.42, 1.22, -2.5], 46], [1140, [-0.1, 1.48, 0.85], [-0.42, 1.26, -2.5], 46]]), noFix: true,
+  focus: [-0.3, 1.4, -2.45],
+  w: (k) => ({ cop: copAt(400), board: boardAt(0) }),
+  act: (k, A) => { const f = k.f; A('cutter', [STR[0] + 0.05, 0, -2.85], { expr: f < 1110 ? 'smug' : 'gulp', R: 'up', prop: 'sheets', pages: 5, facing: -0.6 });
+    A('subj', S0, f < 1096 ? subjStudy('skeptic') : { expr: 'squint', R: 'reach', lift: 0.35, prop: 'magnifier', magA: -0.9, facing: 0.6 }); },
+  fx: (k, FX, pp0, T) => { const pp = (a, b, c, d, f0, l) => pp0(a, b, c, d, f0 - k.S.a, l); const f = k.f; if (f >= 1086) bubbleFX(FX, BUB(), { lines: f < 1118 ? ['BECAUSE...'] : ['BECAUSE...', '...WHY?'], hi: 'BECAUSE', pop: q(clamp((f - 1086) / 7), 2), tail: 0.95 }, 0.6); } });
+shot(27, { at: 1147, set: 'lib', light: 'lib', wipe: 'books', wd: 0.5, note: 'Loop: the copier line as in frame 0; the cutter steps in from the right past the queue and freezes into the frame-0 pose as his bubble pops; camera lands exactly on the frame-0 framing.',
+  cam: hcam([[1147, [1.1, 1.58, 2.5], [0.35, 1.2, -2.2], 46], [1203, ...C0]]), noFix: true,
+  focus: (k) => [lerp(0.6, -0.3, sstep(1150, 1192, k.f)), 1.4, -2.0],
+  w: (k) => ({ cop: copAt(0), board: boardAt(0) }),
+  act: (k, A) => { const f = k.f, u = sstep(1149, 1190, f); const p = lerp3([0.75, 0, -1.6], CUT0, u);
+    const c = f < 1188 ? { expr: 'smug', R: 'hold', prop: 'sheets', pages: 5, facing: -0.55 } : { ...CUTO }; if (f > TOTAL - 4) c.blink = 0; A('cutter', p, c);
+    const s = f < 1180 ? { expr: 'smile', R: 'hold', L: 'hold', facing: 0.55 } : { ...SUBO }; if (f > TOTAL - 4) s.blink = 0; A('subj', W0, s);
+    Q.forEach((qp, i) => { const o = { ...QO[i] }; if (f > TOTAL - 4) o.blink = 0; A(['q1', 'q2', 'q3'][i], qp, o); }); },
+  fx: (k, FX) => { const f = k.f; if (f >= 1188) bubbleFX(FX, [CUT0[0], 2.14, CUT0[2] + 0.02], { lines: ['BECAUSE I HAVE', 'TO MAKE COPIES!'], hi: 'BECAUSE', pop: q(clamp((f - 1188) / 12), 2), big: 0, tail: -0.3 }, 0.7); } });

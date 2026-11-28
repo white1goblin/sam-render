@@ -2,7 +2,7 @@
 import { M as E_, idle, blinkAt, q, clamp, lerp, lerp3, ramp, spline } from './motion.js';
 import { SENT, SEGS } from './timing.js';
 export { SENT, SEGS, E_, q, clamp, lerp, lerp3, ramp };
-export const FPS = 30, TOTAL = 1184; // voice.wav 39.46 s
+export const FPS = 30, TOTAL = 1204; // voice.wav 40.14 s
 export const LOOP = (f, k = 1) => Math.sin(2 * Math.PI * k * f / TOTAL); // ambient motion periodic in TOTAL -> last frame flows into frame 0
 export const smooth = E_.smooth, eo = E_.easeOut, ei = E_.easeIn, bk = E_.back;
 export const pulse = (f, f0, len = 14) => { const t = (f - f0) / len; return t < 0 || t > 1 ? 0 : Math.sin(Math.PI * t); };
@@ -14,12 +14,10 @@ const BASE = { az: 40, el: 38, sky: '#a8c8f0', ground: '#5a6a3a', hemi: 1.15, su
   rimCol: '#ffd090', rimI: 1.0, coreI: 0.5, vig: 0.24, shadowExt: 18, envI: 0.35, expo: 1.0, cardTint: '#fff8ee', hazeH: 0.07, hemiK: 0.42 };
 const INT = { ...BASE, fog: '#000000', fogNear: 300, fogFar: 2000, shadowExt: 6, hemiK: 0.42 };
 export const LIGHTS = {
-  // boutique: bright, warm-white, soft overhead key (track lights), high fill
-  shop: { ...INT, az: 125, el: 66, sun: '#fff3e2', sunI: 1.55, sky: '#fff6ec', ground: '#c8a888', hemi: 2.0, gain: '#fffaf4', rimCol: '#ffe2b8', rimI: 1.0, coreI: 0.5, cardTint: '#fffaf2', sat: 1.1, vig: 0.2, envI: 0.45, shadowExt: 7 },
-  // display corner: a touch warmer + more contrast (spot on the mannequins)
-  disp: { ...INT, az: 100, el: 58, sun: '#ffe8cc', sunI: 1.75, sky: '#fff0e4', ground: '#b8907a', hemi: 1.75, gain: '#fff6ec', rimCol: '#ffc890', rimI: 1.25, coreI: 0.5, cardTint: '#fff6ee', sat: 1.12, vig: 0.26, envI: 0.45, shadowExt: 7 },
-  // 2003 office: slightly faded, warm-paper grade, fluorescent fill
-  lab: { ...INT, az: 140, el: 62, sun: '#f6f2e4', sunI: 1.35, sky: '#eeece0', ground: '#8a8270', hemi: 1.85, gain: '#fff2dc', lift: '#0a0806', rimCol: '#ffe0b0', rimI: 1.0, cardTint: '#fff4e4', sat: 0.9, vig: 0.32, envI: 0.3, shadowExt: 6 },
+  // 1970s library copy corner: warm fluorescent overhead key, high fill, a touch of orange in the grade
+  lib: { ...INT, az: 140, el: 64, sun: '#fff1dc', sunI: 1.5, sky: '#fff2e0', ground: '#c8885a', hemi: 1.95, gain: '#fff6ea', rimCol: '#ffd8a8', rimI: 1.05, coreI: 0.5, cardTint: '#fff8ee', sat: 1.08, vig: 0.24, envI: 0.4, shadowExt: 7 },
+  // 1978 study: faded warm film grade (same set)
+  lib78: { ...INT, az: 140, el: 64, sun: '#fbeed2', sunI: 1.4, sky: '#f6ead2', ground: '#b88a5a', hemi: 1.9, gain: '#fff0d6', lift: '#0c0804', rimCol: '#ffd8a8', rimI: 1.0, coreI: 0.5, cardTint: '#fff2e2', sat: 0.9, vig: 0.32, envI: 0.35, shadowExt: 7 },
 };
 const hex = (s) => { const n = parseInt(s.slice(1), 16); return [n >> 16 & 255, n >> 8 & 255, n & 255]; };
 const mixL = (A, B, t) => { const o = { ...A }; for (const k in B) { const a = A[k], b = B[k]; if (typeof a === 'number' && typeof b === 'number') o[k] = a + (b - a) * t; else if (typeof a === 'string' && typeof b === 'string' && a[0] === '#' && b[0] === '#') { const x = hex(a), y = hex(b); o[k] = '#' + x.map((v, i) => Math.round(v + (y[i] - v) * t).toString(16).padStart(2, '0')).join(''); } else o[k] = t < 0.5 ? (a ?? b) : b; } return o; };
@@ -45,7 +43,7 @@ export const lightFor = (S, f) => { let L = LIGHTS[S.light]; if (S.light2) { con
 // slide the camera back along the view axis (and open the fov to >= 34) with smooth weights so the move stays continuous.
 const _stubC = () => {};
 const actorPts = (S, k) => { const P = []; if (!S.act) return P; try { S.act(k, (key, pos, o = {}, ex = {}) => { const s = (ex.s ?? SCALE[key] ?? 1) * (ex.k ?? 1); P.push([pos[0], pos[1] + 1.45 * s, pos[2], s]); }, _stubC, null); } catch (e) {} return P; };
-const ROOMB = { shop: [-5.8, 5.8, -5.8, 3.8], lab: [97.2, 102.8, -2.3, 2.35] };
+const ROOMB = { lib: [-4.7, 4.7, -4.0, 3.6] };
 const sstep = (a, b, x) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); };
 const autoFrame = (S, k, c) => { if (S.noFix) return c; const P = actorPts(S, k); if (!P.length) return c;
   const L = [c.look[0] - c.pos[0], c.look[1] - c.pos[1], c.look[2] - c.pos[2]], ll = Math.hypot(...L) || 1, u = L.map((x) => x / ll);
@@ -82,7 +80,7 @@ export const camAt = (f) => {
 // ---------- actors ----------
 const SPK = () => ''; // narrator only: nobody lip-syncs
 const speakingAt = (who, f) => { for (const s of SEGS) { if (s[0] > f + 2) break; if (s[2] === who && f >= s[0] - 1 && f <= s[1] + 1) return true; } return false; };
-export const SCALE = { shopper: 0.92, manager: 0.98, resA: 0.9, resB: 0.95 };
+export const SCALE = { cutter: 0.98, subj: 0.92, q1: 0.95, q2: 0.97, q3: 0.9, psyA: 0.9, psyB: 0.98 };
 // ---- gait: per-shot actor paths -> walk phase that plants feet, lateral direction, arm swing, bob ----
 const _paths = new Map();
 const shotPaths = (S) => { let R = _paths.get(S); if (R) return R; R = []; const cum = [];

@@ -2,7 +2,7 @@ import * as THREE from './lib/three.module.js';
 import * as T from './toon.js';
 import * as P from './paint.js';
 import { SHOTS, TOTAL, shotAt, camAt, dofAt, LIGHTS, lightFor, actorsAt, worldAt, fxAt, overlayAt } from './story.js';
-import { SHOP, LAB, S_, L_ } from './sets.js';
+import { LIB, B_ } from './sets.js';
 import { GLTFLoader } from './lib/jsm/GLTFLoader.js';
 import { RGBELoader } from './lib/jsm/RGBELoader.js';
 import { shadeCard } from './cardshade.js';
