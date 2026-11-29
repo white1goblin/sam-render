@@ -46,11 +46,11 @@ const rickMouth = (p, kind, mx, my, u, k = 1) => {
 const rickHair = (p, O, H, cx, hc, light, facing, seed, u, ow) => {
   const a = H.a, b = H.b, col = O.hair, style = O.hairStyle || "swoop", f = facing || 0;
   const s = O.part || (f || 1), fc = cx + 7 * u * f; // part side, face centre
-  const CU = style === "curly" || style === "afro", puff = style === "afro" ? 1.5 : style === "shag" ? 1.16 : style === "curly" ? 1.13 : 1.11, VK = style === "afro" ? 1.42 : 1, top = [];
-  for (let th = 196; th <= 344; th += 4) { const r = rad(th), w = CU ? 1 + (style === "afro" ? 0.05 : 0.05) * Math.abs(Math.sin(r * (style === "afro" ? 13 : 9) + seed)) : 1 + 0.012 * Math.sin(r * 5 + seed);
-    top.push([cx + puff * a * w * Math.cos(r) + 0.04 * a * s * (1 + Math.sin(r)), hc - 0.05 * b + 1.09 * b * w * VK * Math.sin(r)]); }
+  const puff = style === "curly" ? 1.13 : 1.11, top = [];
+  for (let th = 196; th <= 344; th += 4) { const r = rad(th), w = style === "curly" ? 1 + 0.05 * Math.abs(Math.sin(r * 9 + seed)) : 1 + 0.012 * Math.sin(r * 5 + seed);
+    top.push([cx + puff * a * w * Math.cos(r) + 0.04 * a * s * (1 + Math.sin(r)), hc - 0.05 * b + 1.09 * b * w * Math.sin(r)]); }
   const R0 = top[top.length - 1], L0 = top[0];
-  const N = style === "bowl" ? 5 : CU ? 7 : style === "shag" ? 6 : 3, depth = (style === "bowl" ? 0.1 : style === "shag" ? 0.27 : 0.19) * a, fr = [];
+  const N = style === "bowl" ? 5 : style === "curly" ? 7 : 3, depth = (style === "bowl" ? 0.1 : 0.19) * a, fr = [];
   const yMid = hc - 0.72 * a, slant = style === "bowl" ? 0 : 0.1 * a;
   const M = 40;
   for (let i = 1; i < M; i++) { const t = i / M, x = R0[0] + (L0[0] - R0[0]) * t;
@@ -65,12 +65,10 @@ const rickHair = (p, O, H, cx, hc, light, facing, seed, u, ow) => {
   p.clip(poly, () => {
     p.stroke(fr.map(([x, y]) => [x, y - 0.03 * a]), 0.07 * a, mul(col, [0.78, 0.76, 0.8])); // underside shade
     p.stroke(ellPts(cx - 0.18 * a * s, hc - 0.78 * b, 0.38 * a, 0.14 * b, 200, 320, 0, 16), 0.05 * a, mix(col, "#ffffff", 0.32)); // highlight
-    if (CU) for (let i = 0; i < (style === "afro" ? 14 : 9); i++) p.arc(cx + (i - 4) * 0.22 * a, hc - 0.7 * b + 0.12 * b * Math.sin(i * 1.7), 0.08 * a, 0.06 * b, 200, 340, 1.2 * u, dark);
+    if (style === "curly") for (let i = 0; i < 9; i++) p.arc(cx + (i - 4) * 0.22 * a, hc - 0.7 * b + 0.12 * b * Math.sin(i * 1.7), 0.08 * a, 0.06 * b, 200, 340, 1.2 * u, dark);
   });
-  if (style === "shag") for (const sd of [-1, 1]) { const lk = [[cx + sd * 0.92 * a, hc - 0.45 * b], [cx + sd * 1.18 * a, hc - 0.1 * b], [cx + sd * 1.16 * a, hc + 0.42 * b], [cx + sd * 1.04 * a, hc + 0.36 * b], [cx + sd * 1.0 * a, hc + 0.5 * b], [cx + sd * 0.86 * a, hc + 0.2 * b], [cx + sd * 0.84 * a, hc - 0.2 * b]]; p.shadedFill(lk, col, dark, light, a, 0.35); p.poly(lk, null, ow); }
-  if (!CU) p.stroke(crSmooth([[fc + s * 0.22 * a, hc - 1.0 * b], [fc + s * 0.12 * a, hc - 0.8 * b], [fc + s * 0.02 * a, hc - 0.62 * b]], false, 6), 1.5 * u, mul(col, [0.45, 0.42, 0.45]));
+  if (style !== "curly") p.stroke(crSmooth([[fc + s * 0.22 * a, hc - 1.0 * b], [fc + s * 0.12 * a, hc - 0.8 * b], [fc + s * 0.02 * a, hc - 0.62 * b]], false, 6), 1.5 * u, mul(col, [0.45, 0.42, 0.45]));
   p.poly(poly, null, ow);
-  if (O.headband) p.band(ellPts(cx, hc - 0.38 * b, 1.06 * a, 0.62 * b, 196, 344, 0, 18), O.headband, 0.11 * b, 1.4 * u);
 };
 
 /** Rick-style beard: full jaw shape with a clumpy lower edge; mouth/moustache are drawn on top afterwards */
