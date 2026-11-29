@@ -83,7 +83,7 @@ export const camAt = (f) => {
   for (const kf of (S.kicks || [])) { const d = k.lf - kf[0]; if (d >= 0 && d < 8) { const s = (d % 2 ? -1 : 1) * (kf[1] ?? 0.4) * (1 - d / 8); c.look[1] += s * 3 * sc; c.look[0] += s * 2 * sc; c.roll += s * 5; } }
   c.flash = 0; c.flashCol = '#ffffff';
   if (S.flash && k.lf < 7) { c.flash = (1 - k.lf / 7) * (S.flash === true ? 0.9 : S.flash); c.flashCol = S.flashCol || '#ffffff'; }
-  const nx = SHOTS[SHOTS.indexOf(S) + 1]; if (nx && nx.flash && S.b - f < 3) { c.flash = (1 - (S.b - f) / 3) * 0.75; c.flashCol = nx.flashCol || '#ffffff'; }
+  const nx = SHOTS[SHOTS.indexOf(S) + 1]; if (nx && nx.flash && (nx.flash === true || nx.flash >= 0.5) && S.b - f < 3) { c.flash = (1 - (S.b - f) / 3) * 0.75 * (nx.flash === true ? 1 : nx.flash); c.flashCol = nx.flashCol || '#ffffff'; }
   c.shadowAt = S.shadowAt || c.look; return c;
 };
 
