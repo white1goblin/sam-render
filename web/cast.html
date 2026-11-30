@@ -1,0 +1,8 @@
+<!doctype html><html><body style="margin:0"><canvas id="c" width="2700" height="1400"></canvas>
+<script type="module">
+import { person } from './people.js';
+const c = document.getElementById('c'), g = c.getContext('2d'); g.fillStyle = '#e8d2b4'; g.fillRect(0, 0, 2700, 1400);
+const L = [['benny', { expr: 'curious', R: 'hip', L: 'hip' }], ['benny', { expr: 'bored' }], ['glasses', { expr: 'bored', R: 'shrug', L: 'shrug' }], ['stache', { expr: 'smug', look: 1 }], ['doc', { expr: 'neutral', L: 'clip', R: 'writeF', clipboard: true, pencil: true }], ['benny', { expr: 'happy', R: 'wave', legs: 'walk', ph: 0.25, facing: 0.5 }]];
+L.forEach(([w, o], i) => person(g, 230 + i * 450, 1250, { who: w, ...o }));
+window.ready = true;
+</script></body></html>
