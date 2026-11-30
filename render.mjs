@@ -1,7 +1,7 @@
 // node render.mjs <outdir> "<a-b|f1,f2,...>"   (RESUME=1 skips existing)
 import { chromium } from 'playwright'; import http from 'http'; import fs from 'fs'; import path from 'path';
 const [,, outDir, spec] = process.argv; fs.mkdirSync(outDir, { recursive: true });
-const frames = spec.includes('-') && !spec.includes(',') ? (([a, b]) => Array.from({ length: b - a + 1 }, (_, i) => a + i))(spec.split('-').map(Number)) : spec.split(',').map(Number);
+const frames = spec.split(',').flatMap((p) => { const [a, b] = p.split('-').map(Number); return b === undefined || isNaN(b) ? [a] : Array.from({ length: b - a + 1 }, (_, i) => a + i); });
 const root = path.resolve(process.env.WEB || 'web'); const MIME = { '.js': 'text/javascript', '.html': 'text/html', '.jpg': 'image/jpeg', '.png': 'image/png', '.ttf': 'font/ttf', '.hdr': 'application/octet-stream' };
 const srv = http.createServer((q, s) => { const p = path.join(root, decodeURIComponent(q.url.split('?')[0])); if (!fs.existsSync(p)) { s.writeHead(404); return s.end(); } s.writeHead(200, { 'Content-Type': MIME[path.extname(p)] || 'application/octet-stream' }); fs.createReadStream(p).pipe(s); }).listen(0);
 await new Promise(r => srv.on('listening', r));
