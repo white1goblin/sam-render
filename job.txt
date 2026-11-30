@@ -1,0 +1,6 @@
+am_fenrir|The room was filling with smoke [cough]... and he just kept writing. He wasn't brave [chuckle]. He was copying two strangers.
+am_onyx|The room was filling with smoke [cough]... and he just kept writing. He wasn't brave [chuckle]. He was copying two strangers.
+am_michael|The room was filling with smoke [cough]... and he just kept writing. He wasn't brave [chuckle]. He was copying two strangers.
+am_echo|The room was filling with smoke [cough]... and he just kept writing. He wasn't brave [chuckle]. He was copying two strangers.
+am_puck|The room was filling with smoke [cough]... and he just kept writing. He wasn't brave [chuckle]. He was copying two strangers.
+builtin|The room was filling with smoke [cough]... and he just kept writing. He wasn't brave [chuckle]. He was copying two strangers.
