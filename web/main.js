@@ -1,34 +1,31 @@
-// The Smoke Room v2 — renderer with painterly set, post chain (AO, DOF, bloom, grade), Rick-style captions.
+// The Door Swap — renderer: painterly campus set, cards, post chain (AO, DOF, bloom, grade), Rick-style captions.
 import * as THREE from './lib/three.module.js';
 import { EffectComposer, RenderPass, EffectPass, BloomEffect, DepthOfFieldEffect, HueSaturationEffect, BrightnessContrastEffect, VignetteEffect, SMAAEffect, ToneMappingEffect, ToneMappingMode } from 'postprocessing';
 import { N8AOPostPass } from 'n8ao';
 import { person } from './people.js';
 import { shadeCard } from './cardshade.js';
 import { buildSet } from './set.js';
-import { SHOTS, shotAt, camAt, castAt, smokeTAt, worldAt, gradeAt, CAPS, FLASH } from './story.js';
+import { SHOTS, shotAt, camAt, castAt, worldAt, gradeAt, CAPS, FLASH } from './story.js';
 const Q = new URLSearchParams(location.search), OFF = (Q.get('off') || '').split(','), SC = +(Q.get('s') || 1);
 const W = Math.round(1080 * SC), H = Math.round(1920 * SC);
 const glc = document.createElement('canvas'); glc.width = W; glc.height = H;
 const out = document.getElementById('out'); out.width = 1080; out.height = 1920; const og = out.getContext('2d');
 const R = new THREE.WebGLRenderer({ canvas: glc, antialias: false, stencil: false, depth: true, preserveDrawingBuffer: true }); R.setPixelRatio(1); R.setSize(W, H, false);
 R.outputColorSpace = THREE.SRGBColorSpace; R.toneMapping = THREE.NoToneMapping; R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap;
-const S = new THREE.Scene(), cam = new THREE.PerspectiveCamera(40, W / H, 0.05, 60); S.background = new THREE.Color('#2a1a14');
+const S = new THREE.Scene(), cam = new THREE.PerspectiveCamera(40, W / H, 0.05, 120); S.background = new THREE.Color('#9cc8f0'); S.fog = new THREE.Fog('#f2d8b8', 14, 60);
 const ff = new FontFace('MB', 'url(fonts/Montserrat-Black.ttf)'); await ff.load(); document.fonts.add(ff);
 const cvt = (w, h, fn) => { const c = document.createElement('canvas'); c.width = w; c.height = h; fn(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; };
 const SET = buildSet(S);
-const { doorG, hallLight, sash, hands, chairs, LX, wz0, wz1, wy0, VX, VY, RH, ZB } = SET; export const SEATS = SET.SEATS;
-const beams = [];
-// ================= lights: warm low sun through the blinds (key), cool sky bounce, warm practicals
-const sun = new THREE.DirectionalLight('#ffa64d', 7.5); sun.position.set(-6.5, 3.6, 2.6); sun.target.position.set(0.2, 0.6, -1.6); S.add(sun, sun.target);
-sun.castShadow = true; sun.shadow.mapSize.set(4096, 4096); Object.assign(sun.shadow.camera, { left: -3.2, right: 3.2, top: 3.2, bottom: -3.2, near: 1, far: 16 }); sun.shadow.bias = -0.0003; sun.shadow.normalBias = 0.015;
-const hemi = new THREE.HemisphereLight('#7fa6ff', '#5a3424', 1.05); S.add(hemi);
-const pl = new THREE.PointLight('#ffb060', 9, 7, 2); pl.position.copy(SET.bulbPos); pl.castShadow = true; pl.shadow.mapSize.set(1024, 1024); pl.shadow.bias = -0.002; S.add(pl);
-const pl2 = new THREE.PointLight('#ffb060', 5, 6, 2); pl2.position.set(0, RH - 0.62, 1.0); S.add(pl2);
-const rim = new THREE.PointLight('#6f9bff', 4, 6, 2); rim.position.set(1.6, 2.2, 1.2); S.add(rim);
+const DOOR = SET.door, WIPE = DOOR.clone(); S.add(WIPE);
+// ================= lights: warm low afternoon sun (key), cool sky fill, bounce
+const sun = new THREE.DirectionalLight('#ffc27a', 6.2); sun.position.set(-7, 6.5, 6); S.add(sun, sun.target);
+sun.castShadow = true; sun.shadow.mapSize.set(4096, 4096); Object.assign(sun.shadow.camera, { left: -5, right: 5, top: 5, bottom: -5, near: 1, far: 30 }); sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.02;
+const hemi = new THREE.HemisphereLight('#9cc4ff', '#7a5a2a', 1.25); S.add(hemi);
+const bounce = new THREE.DirectionalLight('#ff9e6a', 0.9); bounce.position.set(5, 1, -6); S.add(bounce);
 // ================= post
 const composer = new EffectComposer(R, { frameBufferType: THREE.HalfFloatType });
 composer.addPass(new RenderPass(S, cam));
-let ao = null; if (!OFF.includes('ao')) { ao = new N8AOPostPass(S, cam, W, H); Object.assign(ao.configuration, { aoRadius: 0.6, distanceFalloff: 0.5, intensity: 2.6, aoSamples: 16, denoiseSamples: 8, halfRes: true, color: new THREE.Color(0x2a1408) }); ao.setQualityMode('Medium'); composer.addPass(ao); }
+let ao = null; if (!OFF.includes('ao')) { ao = new N8AOPostPass(S, cam, W, H); Object.assign(ao.configuration, { aoRadius: 0.7, distanceFalloff: 0.6, intensity: 2.2, aoSamples: 16, denoiseSamples: 8, halfRes: true, color: new THREE.Color(0x2a1408) }); ao.setQualityMode('Medium'); composer.addPass(ao); }
 let dof = null; if (!OFF.includes('dof')) { dof = new DepthOfFieldEffect(cam, { focusDistance: 0, focalLength: 0.05, bokehScale: 5 * SC, height: Math.round(960 * SC) }); composer.addPass(new EffectPass(cam, dof)); }
 const bloom = new BloomEffect({ intensity: 0.9, luminanceThreshold: 0.92, luminanceSmoothing: 0.2, mipmapBlur: true, radius: 0.72 });
 const hs = new HueSaturationEffect({ saturation: 0.12 }), bc = new BrightnessContrastEffect({ contrast: 0.1 });
@@ -45,57 +42,30 @@ class Card { constructor() { this.c = document.createElement('canvas'); this.c.w
     this.blob = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: blobT, transparent: true, depthWrite: false })); this.blob.rotation.x = -Math.PI / 2; S.add(this.blob); this.key = ''; }
   draw(o, sh) { const k = JSON.stringify(o) + sh; if (k === this.key) return; this.key = k; const g = this.g; g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, this.c.width, this.c.height); g.setTransform(RES, 0, 0, RES, 0, 0);
     person(g, 500, GY, o); g.setTransform(1, 0, 0, 1, 0, 0); shadeCard(this.c, { vx: sh, vy: -0.35, rim: [255, 214, 150], rimI: 0.7, coreI: 0.32, rimPx: 26 }); this.t.needsUpdate = true; } }
-const CARDS = { benny: new Card(), glasses: new Card(), stache: new Card(), doc: new Card() };
+const CARDS = { walt: new Card(), alan: new Card(), bob: new Card(), carl: new Card() };
+const tagT = cvt(640, 200, (g) => { g.fillStyle = '#fff6dc'; g.strokeStyle = '#241726'; g.lineWidth = 10; g.beginPath(); g.moveTo(90, 20); g.lineTo(610, 20); g.lineTo(610, 180); g.lineTo(90, 180); g.lineTo(20, 100); g.closePath(); g.fill(); g.stroke(); g.fillStyle = '#241726'; g.beginPath(); g.arc(80, 100, 16, 0, 7); g.fill(); g.font = '64px MB'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('guy with a map', 350, 104); });
+const TAG = new THREE.Mesh(new THREE.PlaneGeometry(0.8, 0.25), new THREE.MeshBasicMaterial({ map: tagT, transparent: true, toneMapped: false, color: new THREE.Color(1.05, 1.03, 1) })); TAG.visible = false; S.add(TAG);
 
-// ================= smoke: deterministic puffs as a function of smoke time T (s since the vent started)
-let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-const puffs = [0, 1, 2, 3].map(() => cvt(256, 256, (g) => { g.filter = 'blur(3px)'; const cs = []; for (let i = 0; i < 7; i++) { const a = i / 7 * 6.283 + rnd(); const r = 30 + rnd() * 26; cs.push([128 + Math.cos(a) * 52 * (0.6 + rnd() * 0.4), 132 + Math.sin(a) * 40 * (0.6 + rnd() * 0.4), r]); } cs.push([128, 128, 62]);
-  for (const [x, y, r] of cs) { const gr = g.createRadialGradient(x - r * 0.35, y - r * 0.45, r * 0.1, x, y, r); gr.addColorStop(0, '#ffffff'); gr.addColorStop(0.7, '#d9dde2'); gr.addColorStop(1, '#aeb4bd'); g.fillStyle = gr; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); } }));
-const NP = 230, P = [], WX = [-1.75, -0.52, 0.5, 1.55];
-for (let i = 0; i < NP; i++) { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: puffs[i % 4], transparent: true, depthWrite: false, fog: true })); sp.visible = false; S.add(sp);
-  P.push({ sp, b: i * 1.25 + rnd() * 0.8, ang: rnd() * 6.283, rad: rnd(), dz: rnd(), dy: rnd(), s: 0.45 + rnd() * 0.6, ph: rnd() * 6.28, rot: (rnd() - 0.5) * 0.8, l: 0.72 + rnd() * 0.14 }); }
-const sm = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
-function smokeUpdate(T, t, wind) { // wind: 0..1 pulls puffs toward the open window
-  const depth = Math.min(1.45, 0.25 + T / 120); // smoke layer thickness under the ceiling (m)
-  for (const p of P) { const a = T - p.b; if (T <= 0 || a < 0) { p.sp.visible = false; continue; } p.sp.visible = true;
-    const k = Math.min(1, a / 3.2);  // stream phase: out of the vent and up
-    let x = VX + Math.sin(p.ang) * 0.15 * k, y = VY + 0.05 + k * 0.7, z = ZB + 0.12 + k * 0.45, s = 0.14 + k * 0.4;
-    if (a > 3.2) { const sp = Math.min(1, (a - 3.2) / 40); // spread through the room, sink with the layer
-      s = Math.min(0.8, 0.35 + p.s * (0.5 + sp * 0.4));
-      x = VX + Math.cos(p.ang) * (0.3 + p.rad * 2.0) * Math.min(1, 0.25 + sp * 1.2); z = ZB + 0.3 + p.dz * 2.4 * Math.min(1, 0.15 + sp); y = RH - 0.1 - p.dy * depth * Math.min(1, 0.3 + sp);
-      if (z > -1.85) { if (p.rad < 0.14) { x = WX[Math.floor(p.ang * 10) % 4] + Math.sin(p.ph) * 0.12; z = -1.75 + p.dz * 0.7; s = 0.3 + p.s * 0.2; y = Math.max(0.95 + p.dy * 0.6, RH - 0.1 - depth * 1.1 + p.dy * 0.4); } else { s = Math.min(s, 0.75); y = Math.max(y, 1.5 + s * 0.42 + p.dy * 0.5); } }  // in front of the cast: above their heads, or in the gaps between them
-      x = Math.max(-2.0, Math.min(2.0, x)); }
-    x += Math.sin(t * 0.6 + p.ph) * 0.05; y += Math.sin(t * 0.45 + p.ph * 1.3) * 0.03;
-    if (wind > 0) { const w = wind * Math.max(0, 1 - Math.hypot(x - LX, z - (wz0 + wz1) / 2) / 2.4); x -= w * 0.8; }
-    p.sp.position.set(x, y, z); p.sp.scale.set(s, s * 0.82, 1); p.sp.material.rotation = p.rot + t * 0.05;
-    p.sp.material.opacity = (a < 3.2 ? 0.8 - k * 0.25 : 0.3 + p.dy * 0.22) * Math.min(1, a / 0.5); p.sp.material.color.setHSL(0.08, 0.25, p.l * 0.95); }
-}
-
-// ================= frame
-const NS = 26, STR = [];
-for (let j = 0; j < NS; j++) { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: puffs[j % 4], transparent: true, depthWrite: false, fog: true })); sp.visible = false; S.add(sp); STR.push({ sp, o: j / NS, w: rnd() - 0.5, v: rnd(), r: (rnd() - 0.5) * 0.8 }); }
-function streamUpdate(T, t) { for (const q of STR) { if (T <= 0) { q.sp.visible = false; continue; } const life = 2.6, ph = ((T / life) + q.o) % 1, age = ph * life; if (age > T) { q.sp.visible = false; continue; } q.sp.visible = true;
-    const x = VX + q.w * 0.25 * (0.2 + ph) + Math.sin(t * 2 + q.o * 9) * 0.03 * ph, y = VY + 0.02 + ph * 0.55 + q.v * 0.1 * ph, z = ZB + 0.1 + ph * 0.7, s = 0.12 + ph * 0.55;
-    q.sp.position.set(x, y, z); q.sp.scale.set(s, s * 0.85, 1); q.sp.material.rotation = q.r + ph; q.sp.material.opacity = Math.min(1, ph * 8) * (1 - ph) * 0.95 * Math.min(1, T / 0.6); q.sp.material.color.setHSL(0.6, 0.04, 0.8); } }
-const fogC = new THREE.Color('#d9b894');
-const _v = new THREE.Vector3();
+const _v = new THREE.Vector3(), _r = new THREE.Vector3(), _fw = new THREE.Vector3();
 window.renderFrame = (f) => {
   const t = f / 30, sh = shotAt(f), w = worldAt(f);
   const c = camAt(f); cam.position.set(...c.pos); cam.fov = c.fov; cam.updateProjectionMatrix(); cam.lookAt(...c.tgt); if (c.roll) cam.rotateZ(c.roll);
-  const T = smokeTAt(f); smokeUpdate(T, t, w.wind || 0); streamUpdate(T, t);
-  for (const q of [...P.map((p) => p.sp), ...STR.map((x) => x.sp)]) if (q.visible) { const d = q.position.distanceTo(cam.position); q.material.opacity *= Math.min(1, Math.max(0, (d - 0.6) / 0.9)); }
-  S.fog = T > 20 ? new THREE.FogExp2(fogC, Math.min(0.05, (T - 20) / 5000)) : null;
-  doorG.rotation.y = -(w.door || 0) * 1.45; hallLight.visible = (w.door || 0) > 0.02; sash.position.set(LX + 0.06, wy0 + 0.02 + (w.sash || 0) * 0.34, (wz0 + wz1) / 2);
-  const mins = 10 + t / 6 + (w.clockOff || 0); hands[0].rotation.z = -(mins / 60) * Math.PI * 2 / 12 - Math.PI * 2 * (2 / 12); hands[1].rotation.z = -(mins / 60) * Math.PI * 2;
+  cam.updateMatrixWorld(); _r.setFromMatrixColumn(cam.matrixWorld, 0); _fw.setFromMatrixColumn(cam.matrixWorld, 2).negate();
+  sun.target.position.set(c.tgt[0], 0, c.tgt[2]); sun.position.set(c.tgt[0] - 7, 6.5, c.tgt[2] + 6);
+  // carried door: bobs with the carriers' steps
+  if (w.door < 50) { DOOR.visible = true; DOOR.position.set(w.door, 0.13 + Math.abs(Math.sin(f / 13 * Math.PI)) * 0.025, 0); DOOR.rotation.set(0, 0, Math.sin(f / 13 * Math.PI) * 0.012); } else DOOR.visible = false;
+  if (w.wipe !== null) { WIPE.visible = true; const p = cam.position.clone().addScaledVector(_fw, 0.62).addScaledVector(_r, w.wipe); WIPE.position.set(p.x, p.y - 1.1, p.z); WIPE.rotation.set(0, Math.atan2(_fw.x, _fw.z), 0); } else WIPE.visible = false;
   const cast = castAt(f);
   for (const [k, card] of Object.entries(CARDS)) { const a = cast[k]; card.mesh.visible = card.blob.visible = !!a; if (!a) continue;
-    card.draw(a.o, Math.round((a.sh ?? 0.8) * 10) / 10);
-    if (a.seatZ !== undefined) { // seated: draw the card in front of the seat but projected exactly where a card on the seat would be
-      const cp = cam.position, t = (a.z - cp.z) / (a.seatZ - cp.z); card.mesh.position.set(cp.x + (a.x - cp.x) * t, cp.y * (1 - t), a.z); card.mesh.scale.setScalar(t); }
-    else { card.mesh.position.set(a.x, a.y || 0, a.z); card.mesh.scale.setScalar(1); }
+    const o = { ...a.o };
+    if (a.face) { const dx = a.face[0] - a.x, dz = a.face[1] - a.z, L = Math.hypot(dx, dz) || 1; const sr = (dx * _r.x + dz * _r.z) / L; const sg = sr >= 0 ? 1 : -1;
+      o.facing = sg * Math.max(0.55, Math.min(1, Math.abs(sr) * 1.3)); if (o.Af) { o.R = sg > 0 ? o.Af : o.Ab; o.L = sg > 0 ? o.Ab : o.Af; } if (o.look === undefined) o.look = sg * 0.8; else o.look *= sg; }
+    delete o.Af; delete o.Ab;
+    card.draw(o, Math.round((a.sh ?? 0.8) * 10) / 10);
+    card.mesh.position.set(a.x, a.y || 0, a.z); card.mesh.scale.setScalar((a.k || 1) * 1.38);
     card.mesh.rotation.set(0, Math.atan2(cam.position.x - card.mesh.position.x, cam.position.z - card.mesh.position.z), 0);
-    card.blob.position.set(a.x + 0.05, 0.008, a.z + 0.03); card.blob.scale.set(a.o.sit ? 0.75 : 0.55, 0.34, 1); }
-  for (const [k, ch] of Object.entries(chairs)) ch.visible = !(w.hide || []).includes(k);
+    card.blob.position.set(a.x + 0.05, 0.02, a.z + 0.03); card.blob.scale.set(0.8, 0.48, 1); }
+  if (w.tag > 0 && cast.walt) { TAG.visible = true; const s2 = w.tag * (1 + w.tagPop); TAG.scale.set(s2, s2, 1); TAG.position.set(cast.walt.x + 0.05, 2.15, cast.walt.z); TAG.rotation.set(0, Math.atan2(cam.position.x - TAG.position.x, cam.position.z - TAG.position.z), 0.06 * Math.sin(f / 9)); } else TAG.visible = false;
   if (dof) { const d = Math.hypot(c.tgt[0] - c.pos[0], c.tgt[1] - c.pos[1], c.tgt[2] - c.pos[2]); dof.cocMaterial.worldFocusDistance = d; dof.cocMaterial.worldFocusRange = c.range || Math.max(0.9, d * 0.55); }
   composer.render();
   og.setTransform(1, 0, 0, 1, 0, 0); const gd = gradeAt(f); og.filter = gd.filter || 'none'; og.drawImage(glc, 0, 0, 1080, 1920); og.filter = 'none';
