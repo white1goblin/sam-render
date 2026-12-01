@@ -50,7 +50,7 @@ jobs:
               else:r.append(f'{a}-{e}' if e>a else str(a));a=e=f
             r.append(f'{a}-{e}' if e>a else str(a));return ','.join(r)
           open('s0','w').write(sp(fr[:h]) if h else 'none');open('s1','w').write(sp(fr[h:]))"
-          for w in 0 1; do ( S=$(cat s$w); [ "$S" = none ] || until FRAME_TMO=120000 RESUME=1 node render.mjs out "$S"; do echo retry; done ) & done; wait
+          for w in 0 1; do ( S=$(cat s$w); [ "$S" = none ] || until FRAME_TMO=600000 RESUME=1 node render.mjs out "$S"; do echo retry; done ) & done; wait
           ls out | wc -l
       - uses: actions/upload-artifact@v4
         if: always()
