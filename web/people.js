@@ -84,6 +84,7 @@ export const CAST = {
 export function person(g, cx, gy, o = {}) {
   const C = { ...CAST[o.who || 'benny'], ...(o.style || {}) };
   const ex = o.expr || 'neutral', f = o.facing || 0, sit = !!o.sit, look = o.look || 0, lookY = o.lookY || 0;
+  const HK = o.headK ?? 1.24; // head + face drawn larger than the body (bigger, more readable faces)
   const R = 120, LW = 9, bodyH = 240, bodyW = 92, HX = 1.0, HY = 1.0;
   const legL = sit ? 0 : 150, hipY = sit ? gy - (o.seat || 252) : gy - legL - 8 + (o.dip || 0), by = hipY - bodyH + 18;
   const bx = cx + f * 6;
@@ -161,7 +162,7 @@ export function person(g, cx, gy, o = {}) {
   if (o.lap) { g.save(); g.translate(bx + 6, hipY - 22); g.rotate(-0.1); g.scale(1, 0.62); g.fillStyle = '#9b6a3c'; g.fillRect(-62, -46, 124, 92); g.lineWidth = 5; g.strokeStyle = OL; g.strokeRect(-62, -46, 124, 92);
     g.fillStyle = '#fbfaf2'; g.fillRect(-53, -38, 106, 76); g.fillStyle = '#9a9a96'; g.fillRect(-18, -52, 36, 12); for (let i = 0; i < 5; i++) { g.fillStyle = i < (o.lines ?? 3) ? '#4a4a6a' : '#c4c4c0'; g.fillRect(-42, -26 + i * 13, 62 - (i * 17 % 26), 4); } g.restore(); }
   // head
-  g.save(); g.translate(hx, hy + R * 0.9); g.rotate(o.tilt || 0); g.translate(-hx, -hy - R * 0.9);
+  g.save(); g.translate(hx, hy + R * 0.9); g.rotate(o.tilt || 0); g.scale(HK, HK); g.translate(-hx, -hy - R * 0.9);
   const sc = ex === 'scared', cough = ex === 'cough';
   g.save(); headP(); g.fillStyle = '#fbfbfd'; g.fill(); headP(); g.clip();
   const hs = g.createRadialGradient(hx - R * 0.2, hy - R * 0.45, R * 0.2, hx, hy - R * 0.1, R * 1.2); hs.addColorStop(0, 'rgba(255,255,255,0)'); hs.addColorStop(0.6, 'rgba(0,0,0,0)'); hs.addColorStop(1, 'rgba(110,100,150,0.34)'); g.fillStyle = hs; g.fillRect(hx - R, hy - R, 2 * R, 2 * R);

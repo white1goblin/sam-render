@@ -2,6 +2,7 @@
 import * as THREE from './lib/three.module.js';
 import { EffectComposer, RenderPass, EffectPass, BloomEffect, DepthOfFieldEffect, HueSaturationEffect, BrightnessContrastEffect, VignetteEffect, SMAAEffect, ToneMappingEffect, ToneMappingMode } from 'postprocessing';
 import { N8AOPostPass } from 'n8ao';
+import { RGBELoader } from './lib/ex/loaders/RGBELoader.js';
 import { person } from './people.js';
 import { shadeCard } from './cardshade.js';
 import { buildSet } from './set.js';
@@ -12,20 +13,24 @@ const glc = document.createElement('canvas'); glc.width = W; glc.height = H;
 const out = document.getElementById('out'); out.width = 1080; out.height = 1920; const og = out.getContext('2d');
 const R = new THREE.WebGLRenderer({ canvas: glc, antialias: false, stencil: false, depth: true, preserveDrawingBuffer: true }); R.setPixelRatio(1); R.setSize(W, H, false);
 R.outputColorSpace = THREE.SRGBColorSpace; R.toneMapping = THREE.NoToneMapping; R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap;
-const S = new THREE.Scene(), cam = new THREE.PerspectiveCamera(40, W / H, 0.05, 120); S.background = new THREE.Color('#9cc8f0'); S.fog = new THREE.Fog('#f2d8b8', 14, 60);
+const S = new THREE.Scene(), cam = new THREE.PerspectiveCamera(40, W / H, 0.05, 320); S.background = new THREE.Color('#9cc8f0'); S.fog = new THREE.Fog('#ffdcb0', 22, 110);
 const ff = new FontFace('MB', 'url(fonts/Montserrat-Black.ttf)'); await ff.load(); document.fonts.add(ff);
 const cvt = (w, h, fn) => { const c = document.createElement('canvas'); c.width = w; c.height = h; fn(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; };
-const SET = buildSet(S);
+const SET = await buildSet(S);
+const hdr = await new RGBELoader().loadAsync('tex/sky_1k.hdr'); hdr.mapping = THREE.EquirectangularReflectionMapping;
+const pmrem = new THREE.PMREMGenerator(R); S.environment = pmrem.fromEquirectangular(hdr).texture; S.environmentIntensity = 0.55;
+
 const DOOR = SET.door, WIPE = DOOR.clone(); S.add(WIPE);
-// ================= lights: warm low afternoon sun (key), cool sky fill, bounce
-const sun = new THREE.DirectionalLight('#ffc27a', 6.2); sun.position.set(-7, 6.5, 6); S.add(sun, sun.target);
-sun.castShadow = true; sun.shadow.mapSize.set(4096, 4096); Object.assign(sun.shadow.camera, { left: -5, right: 5, top: 5, bottom: -5, near: 1, far: 30 }); sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.02;
-const hemi = new THREE.HemisphereLight('#9cc4ff', '#7a5a2a', 1.25); S.add(hemi);
-const bounce = new THREE.DirectionalLight('#ff9e6a', 0.9); bounce.position.set(5, 1, -6); S.add(bounce);
+// ================= lights (Rick look): strong warm low sun, cool blue-violet sky fill so shadows read coloured, warm ground bounce, cool rim
+const sun = new THREE.DirectionalLight('#ffcf8a', 6.0); sun.position.set(-7, 6.5, 6); S.add(sun, sun.target);
+sun.castShadow = true; sun.shadow.mapSize.set(4096, 4096); Object.assign(sun.shadow.camera, { left: -5, right: 5, top: 5, bottom: -5, near: 1, far: 30 }); sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.025; sun.shadow.radius = 3;
+const hemi = new THREE.HemisphereLight('#8aa8ff', '#a8683a', 0.75); S.add(hemi);
+const bounce = new THREE.DirectionalLight('#ff9a6a', 0.7); bounce.position.set(5, 1, -6); S.add(bounce);
+const rimL = new THREE.DirectionalLight('#9ab8ff', 1.1); rimL.position.set(6, 4, -7); S.add(rimL);
 // ================= post
 const composer = new EffectComposer(R, { frameBufferType: THREE.HalfFloatType });
 composer.addPass(new RenderPass(S, cam));
-let ao = null; if (!OFF.includes('ao')) { ao = new N8AOPostPass(S, cam, W, H); Object.assign(ao.configuration, { aoRadius: 0.7, distanceFalloff: 0.6, intensity: 2.2, aoSamples: 16, denoiseSamples: 8, halfRes: true, color: new THREE.Color(0x2a1408) }); ao.setQualityMode('Medium'); composer.addPass(ao); }
+let ao = null; if (!OFF.includes('ao')) { ao = new N8AOPostPass(S, cam, W, H); Object.assign(ao.configuration, { aoRadius: 0.8, distanceFalloff: 0.6, intensity: 2.6, aoSamples: 16, denoiseSamples: 8, halfRes: true, color: new THREE.Color(0x2a1850) }); ao.setQualityMode('Medium'); composer.addPass(ao); }
 let dof = null; if (!OFF.includes('dof')) { dof = new DepthOfFieldEffect(cam, { focusDistance: 0, focalLength: 0.05, bokehScale: 5 * SC, height: Math.round(960 * SC) }); composer.addPass(new EffectPass(cam, dof)); }
 const bloom = new BloomEffect({ intensity: 0.9, luminanceThreshold: 0.92, luminanceSmoothing: 0.2, mipmapBlur: true, radius: 0.72 });
 const hs = new HueSaturationEffect({ saturation: 0.12 }), bc = new BrightnessContrastEffect({ contrast: 0.1 });
