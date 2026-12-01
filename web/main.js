@@ -20,7 +20,7 @@ const SET = await buildSet(S);
 const hdr = await new RGBELoader().loadAsync('tex/sky_1k.hdr'); hdr.mapping = THREE.EquirectangularReflectionMapping;
 const pmrem = new THREE.PMREMGenerator(R); S.environment = pmrem.fromEquirectangular(hdr).texture; S.environmentIntensity = 0.55;
 
-const DOOR = SET.door, WIPE = DOOR.clone(); S.add(WIPE);
+const DOOR = SET.door; DOOR.scale.setScalar(1.12); const WIPE = DOOR.clone(); S.add(WIPE);
 // ================= lights (Rick look): strong warm low sun, cool blue-violet sky fill so shadows read coloured, warm ground bounce, cool rim
 const sun = new THREE.DirectionalLight('#ffcf8a', 6.0); sun.position.set(-7, 6.5, 6); S.add(sun, sun.target);
 sun.castShadow = true; sun.shadow.mapSize.set(4096, 4096); Object.assign(sun.shadow.camera, { left: -5, right: 5, top: 5, bottom: -5, near: 1, far: 30 }); sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.025; sun.shadow.radius = 3;
@@ -58,7 +58,7 @@ window.renderFrame = (f) => {
   cam.updateMatrixWorld(); _r.setFromMatrixColumn(cam.matrixWorld, 0); _fw.setFromMatrixColumn(cam.matrixWorld, 2).negate();
   sun.target.position.set(c.tgt[0], 0, c.tgt[2]); sun.position.set(c.tgt[0] - 7, 6.5, c.tgt[2] + 6);
   // carried door: bobs with the carriers' steps
-  if (w.door < 50) { DOOR.visible = true; DOOR.position.set(w.door, 0.13 + Math.abs(Math.sin(f / 13 * Math.PI)) * 0.025, 0); DOOR.rotation.set(0, 0, Math.sin(f / 13 * Math.PI) * 0.012); } else DOOR.visible = false;
+  if (w.door < 50) { DOOR.visible = true; DOOR.position.set(w.door, 0.36 + Math.abs(Math.sin(f / 13 * Math.PI)) * 0.025, 0); DOOR.rotation.set(0, 0, Math.sin(f / 13 * Math.PI) * 0.012); } else DOOR.visible = false;
   if (w.wipe !== null) { WIPE.visible = true; const p = cam.position.clone().addScaledVector(_fw, 0.62).addScaledVector(_r, w.wipe); WIPE.position.set(p.x, p.y - 1.1, p.z); WIPE.rotation.set(0, Math.atan2(_fw.x, _fw.z), 0); } else WIPE.visible = false;
   const cast = castAt(f);
   for (const [k, card] of Object.entries(CARDS)) { const a = cast[k]; card.mesh.visible = card.blob.visible = !!a; if (!a) continue;
@@ -67,10 +67,10 @@ window.renderFrame = (f) => {
       o.facing = sg * Math.max(0.55, Math.min(1, Math.abs(sr) * 1.3)); if (o.Af) { o.R = sg > 0 ? o.Af : o.Ab; o.L = sg > 0 ? o.Ab : o.Af; } if (o.look === undefined) o.look = sg * 0.8; else o.look *= sg; }
     delete o.Af; delete o.Ab;
     card.draw(o, Math.round((a.sh ?? 0.8) * 10) / 10);
-    card.mesh.position.set(a.x, a.y || 0, a.z); card.mesh.scale.setScalar((a.k || 1) * 1.38);
+    card.mesh.position.set(a.x, a.y || 0, a.z); card.mesh.scale.setScalar((a.k || 1) * 1.3);
     card.mesh.rotation.set(0, Math.atan2(cam.position.x - card.mesh.position.x, cam.position.z - card.mesh.position.z), 0);
     card.blob.position.set(a.x + 0.05, 0.02, a.z + 0.03); card.blob.scale.set(0.8, 0.48, 1); }
-  if (w.tag > 0 && cast.walt) { TAG.visible = true; const s2 = w.tag * (1 + w.tagPop); TAG.scale.set(s2, s2, 1); TAG.position.set(cast.walt.x + 0.05, 2.15, cast.walt.z); TAG.rotation.set(0, Math.atan2(cam.position.x - TAG.position.x, cam.position.z - TAG.position.z), 0.06 * Math.sin(f / 9)); } else TAG.visible = false;
+  if (w.tag > 0 && cast.walt) { TAG.visible = true; const s2 = w.tag * (1 + w.tagPop); TAG.scale.set(s2, s2, 1); TAG.position.set(cast.walt.x + 0.05, 2.5, cast.walt.z); TAG.rotation.set(0, Math.atan2(cam.position.x - TAG.position.x, cam.position.z - TAG.position.z), 0.06 * Math.sin(f / 9)); } else TAG.visible = false;
   if (dof) { const d = Math.hypot(c.tgt[0] - c.pos[0], c.tgt[1] - c.pos[1], c.tgt[2] - c.pos[2]); dof.cocMaterial.worldFocusDistance = d; dof.cocMaterial.worldFocusRange = c.range || Math.max(0.9, d * 0.55); }
   composer.render();
   og.setTransform(1, 0, 0, 1, 0, 0); const gd = gradeAt(f); og.filter = gd.filter || 'none'; og.drawImage(glc, 0, 0, 1080, 1920); og.filter = 'none';

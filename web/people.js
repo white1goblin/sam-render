@@ -84,9 +84,10 @@ export const CAST = {
 export function person(g, cx, gy, o = {}) {
   const C = { ...CAST[o.who || 'benny'], ...(o.style || {}) };
   const ex = o.expr || 'neutral', f = o.facing || 0, sit = !!o.sit, look = o.look || 0, lookY = o.lookY || 0;
-  const HK = o.headK ?? 1.24; // head + face drawn larger than the body (bigger, more readable faces)
+  const HK = o.headK ?? 1.0;
   const R = 120, LW = 9, bodyH = 240, bodyW = 92, HX = 1.0, HY = 1.0;
-  const legL = sit ? 0 : 150, hipY = sit ? gy - (o.seat || 252) : gy - legL - 8 + (o.dip || 0), by = hipY - bodyH + 18;
+  const LEG = o.legLen ?? 290, LK = LEG / 150; // long thin Rick-style legs
+  const legL = sit ? 0 : LEG, hipY = sit ? gy - (o.seat || 252) : gy - legL - 8 + (o.dip || 0), by = hipY - bodyH + 18;
   const bx = cx + f * 6;
   const hx = cx + f * 4 + (o.hdx || 0), hy = by - R * 0.8 + 18 + (o.bob || 0);
   const HS = C.hs || [0.04, 0.6, 0.03, 1.2]; // lopsided head: [a1, phase1, a2, phase2]
@@ -97,7 +98,7 @@ export function person(g, cx, gy, o = {}) {
     path(g, [[x - 21 * d, y - 2], [x + 39 * d, y - 2]], 4, '#4a3a40'); path(g, [[x + 22 * d, y - 16], [x + 26 * d, y - 4]], 2.5, 'rgba(0,0,0,0.4)'); ell(g, x + 32 * d, y - 9, 5, 3, 'rgba(255,255,255,0.35)'); };
   if (!sit) { const L = o.legs || 'stand', ph = o.ph || 0;
     const lg = (s) => { const hx2 = bx + s * 26; let fx, kx, lift = 0;
-      if (L === 'walk') { const a = Math.sin((ph + (s > 0 ? 0 : 0.5)) * Math.PI * 2); fx = hx2 + a * 46 * (f >= 0 ? 1 : -1) + s * 6; lift = Math.max(0, Math.cos((ph + (s > 0 ? 0 : 0.5)) * Math.PI * 2)) * 18; kx = (hx2 + fx) / 2 + 14 * (f >= 0 ? 1 : -1); }
+      if (L === 'walk') { const a = Math.sin((ph + (s > 0 ? 0 : 0.5)) * Math.PI * 2); fx = hx2 + a * 46 * LK * (f >= 0 ? 1 : -1) + s * 6; lift = Math.max(0, Math.cos((ph + (s > 0 ? 0 : 0.5)) * Math.PI * 2)) * 18 * LK; kx = (hx2 + fx) / 2 + 22 * (f >= 0 ? 1 : -1); }
       else if (L === 'tiptoe') { fx = hx2 + s * 8; kx = hx2 + s * 4; lift = 10; }
       else { fx = hx2 + s * 12; kx = hx2 + s * 6; }
       path(g, [[hx2, hipY], [kx, hipY + (gy - hipY) * 0.5 - lift * 0.4], [fx, gy - 8 - lift]], 13, INK); shoe(fx, gy - 2 - lift, f ? (f > 0 ? 1 : -1) : s); };
