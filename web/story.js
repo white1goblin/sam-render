@@ -27,6 +27,7 @@ const gOne = mkPath([[440, -1.6, -2.5], [470, -2.02, -2.75], [520, -2.02, -2.75]
 const g7 = mkPath([[766, -3.62, 1.92], [848, -3.62, 1.92], [868, -3.3, 1.2], [906, -2.55, -1.1], [935, -2.55, -1.1], [964, -3.55, 1.85], [1010, -3.6, 1.9]]);
 const gYou = mkPath([[1505, -3.62, 1.92], [1518, -3.62, 1.92], [1532, -3.0, 2.6], [1540, -3.0, 2.6], [1556, -3.62, 1.92], [1630, -3.62, 1.92]]);
 const gSci = mkPath([[1740, -3.62, 1.92], [1765, -3.2, 2.85], [1778, -3.2, 2.85], [1796, -3.62, 1.92], [1830, -3.62, 1.92]]);
+const gFri = mkPath([[1111, 4.55, -5.4], [1176, 4.55, -5.4], [1204, 3.68, -5.5], [1260, 3.68, -5.5]]);
 const tHook = mkPath([[1840, 2.45, 1.5], [1868, 2.6, 1.75], [1925, 3.15, 2.85], [1958, 3.15, 2.85], [1972, 3.08, 2.7], [1999, 2.8, 2.2]]);
 
 // ================= camera: one shot = one continuous Catmull-Rom move through keys [frame, pos, tgt, fov, range?]
@@ -147,7 +148,7 @@ export function castAt(f) {
   if (f < 1111) { diners(f, C, { h3: { all: { expr: 'happy' } }, r1: { all: { expr: 'neutral' } } }); return C; }
   // ---------- S9 Friday + end of month
   if (f < 1258) { const late = f > 1175;
-    add({ id: 'gina', x: 3.68, z: -5.5, k: 1, face: [3.45, -6.3], hero: true, o: { who: 'gina', expr: blink(f, 3) ? 'blink' : (late ? 'happy' : 'delight'), L: 'basket', basketL: true, R: late ? 'hip' : 'up', look: -0.6, bob: Math.round(Math.sin(f / 6) * 2) } });
+    { const g = walker('gina', 'gina', gFri, f, { seed: 3, expr: late ? 'happy' : 'delight', face: [3.45, -6.3], o: { L: 'basket', basketL: true, R: f > 1200 ? 'hip' : undefined, look: -0.6 } }); add(g); }
     add({ id: 'tony', x: 2.52, z: -5.45, k: 1, face: [2.85, -6.3], hero: true, o: { who: 'tony', expr: blink(f, 4) ? 'blink' : 'sad', L: 'hang', R: 'hang', tilt: -0.08, look: 0.5 } });
     return C; }
   // ---------- S10 more chocolate
