@@ -96,8 +96,8 @@ export async function buildSet(S) {
     g.fillStyle = '#241726'; g.font = '900 210px MB'; g.fillText(day, 256, 400); for (let x = 60; x < 512; x += 90) { g.fillStyle = '#6a5a50'; g.beginPath(); g.arc(x, 20, 12, 0, 7); g.fill(); }
     if (ring) { g.strokeStyle = '#2f8a5a'; g.lineWidth = 16; g.beginPath(); g.ellipse(256, 400, 220, 130, -0.05, 0, 7); g.stroke(); } calT.needsUpdate = true; };
   R.setDay('MON');
-  const cal = plane(0.62, 0.78, M({ map: calT, roughness: 0.8 }), 3.15, 2.25, -6.98); cal.castShadow = false;
-  R.calPage = plane(0.62, 0.78, M({ map: calT, roughness: 0.8, side: THREE.DoubleSide }), 3.15, 2.25, -6.975); R.calPage.visible = false;
+  const cal = plane(0.62, 0.78, M({ map: calT, roughness: 0.9, color: '#b8b0a6' }), 3.15, 2.25, -6.98); cal.castShadow = false;
+  R.calPage = plane(0.62, 0.78, M({ map: calT, roughness: 0.9, color: '#b8b0a6', side: THREE.DoubleSide }), 3.15, 2.25, -6.975); R.calPage.visible = false;
   box(0.04, 0.04, 0.04, M({ color: '#2a2a2a' }), 3.15, 2.66, -6.98);
   // clock
   const clT = tex(256, 256, (g) => { g.fillStyle = '#f6ecd2'; g.beginPath(); g.arc(128, 128, 120, 0, 7); g.fill(); g.lineWidth = 12; g.strokeStyle = '#3a2418'; g.stroke(); for (let i = 0; i < 12; i++) { const a = i / 12 * 6.283; g.lineWidth = 8; g.beginPath(); g.moveTo(128 + Math.sin(a) * 88, 128 - Math.cos(a) * 88); g.lineTo(128 + Math.sin(a) * 108, 128 - Math.cos(a) * 108); g.stroke(); } });
@@ -196,7 +196,7 @@ export async function buildSet(S) {
       if (true) { const pa = new THREE.Mesh(pastaG, pastaM); pa.position.y = 0.035; pa.rotation.y = i; pa.castShadow = true; P.add(pa); const sa = new THREE.Mesh(new THREE.SphereGeometry(0.03, 12, 8), sauceM); sa.scale.y = 0.5; sa.position.y = 0.05; P.add(sa); }
       const gl = lathe([[0, 0], [0.028, 0], [0.004, 0.01], [0.004, 0.07], [0.03, 0.09], [0.035, 0.14], [0.034, 0.15]], glassW, 0.12 * (px > 0 ? 1 : -1), 0, -0.1, P, 16); gl.castShadow = false;
       const wn = lathe([[0, 0.08], [0.028, 0.09], [0.031, 0.115], [0, 0.115]], wineM, 0.12 * (px > 0 ? 1 : -1), 0, -0.1, P, 16);
-      for (let c = 0; c < 4; c++) { const cg = new THREE.Group(); const m1 = new THREE.Mesh(chocG, goldM); const m2 = new THREE.Mesh(new THREE.BoxGeometry(0.022, 0.019, 0.036), bandM); cg.add(m1, m2); m1.castShadow = true; cg.position.set(-0.05 + c * 0.032, 0.012 + 0.004 * (c % 2), 0.1 + (c % 2) * 0.012); cg.rotation.y = (c - 1.5) * 0.3; cg.visible = false; P.add(cg); chocs.push({ seat: i, n: c, g: cg }); } });
+      for (let c = 0; c < 4; c++) { const cg = new THREE.Group(); const m1 = new THREE.Mesh(chocG, goldM); const m2 = new THREE.Mesh(new THREE.BoxGeometry(0.022, 0.019, 0.036), bandM); cg.add(m1, m2); m1.castShadow = true; cg.position.set(-0.07 + c * 0.048, 0.012, 0.1 + (c % 2) * 0.02); cg.rotation.y = (c - 1.5) * 0.35; cg.visible = false; P.add(cg); chocs.push({ seat: i, n: c, g: cg }); } });
     R.choc[key] = chocs; R.tables[key] = G; };
   for (const [k, [x, z]] of Object.entries(TABLES)) table(k, x, z);
   // set number of chocolates shown per seat at a table
@@ -214,7 +214,7 @@ export async function buildSet(S) {
     if (p > 0.85) { g.strokeStyle = '#1e3aa0'; g.lineWidth = 7; g.beginPath(); g.ellipse(270, 512, 110, 60, -0.1, 0, Math.PI * 2 * Math.min(1, (p - 0.85) / 0.15)); g.stroke(); }
     slipT.needsUpdate = true; };
   R.setSlip(0);
-  R.slip = new THREE.Group(); S.add(R.slip); box(0.26, 0.012, 0.36, M({ color: '#1e1a20', roughness: 0.5 }), 0, 0, 0, R.slip); const sl = plane(0.2, 0.3, M({ map: slipT, roughness: 0.95, color: '#c8c0b4' }), 0, 0.008, 0, 0, R.slip); sl.rotation.x = -Math.PI / 2;
+  R.slip = new THREE.Group(); S.add(R.slip); box(0.26, 0.012, 0.36, M({ color: '#1e1a20', roughness: 0.5 }), 0, 0, 0, R.slip); const sl = plane(0.2, 0.3, M({ map: slipT, roughness: 0.95, color: '#aaa296' }), 0, 0.008, 0, 0, R.slip); sl.rotation.x = -Math.PI / 2;
   R.slip.position.set(-4.2 + 0.05, 0.79, 1.2 + 0.28); R.slip.rotation.y = 0.12; R.slip.visible = false;
   // a lab notebook observer's corner table (scientists line)
   return R;
