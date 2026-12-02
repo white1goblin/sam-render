@@ -60,8 +60,8 @@ const SH = [
     [1111, [3.15, 2.2, -5.1], [3.15, 2.2, -6.9], 36], [1138, [3.45, 1.5, -4.7], [3.45, 1.3, -6.3], 36], [1172, [3.4, 1.5, -4.4], [3.4, 1.32, -6.3], 38],
     [1215, [3.1, 1.65, -2.7], [3.1, 1.45, -6.2], 52], [1257, [3.1, 1.68, -2.5], [3.1, 1.45, -6.2], 52]] },
   { f0: 1258, keys: [
-    [1258, [4.3, 1.35, 1.0], [2.7, 1.0, -2.6], 42], [1300, [3.8, 1.2, 0.3], [2.6, 0.95, -2.7], 40], [1322, [4.1, 1.25, 0.4], [2.7, 1.0, -2.65], 42],
-    [1346, [4.5, 1.38, 0.6], [2.9, 1.15, -2.45], 42], [1372, [4.6, 1.4, 0.8], [2.9, 1.15, -2.45], 41]] },
+    [1258, [0.7, 1.35, 1.0], [1.95, 1.0, -2.6], 42], [1300, [1.0, 1.2, 0.3], [2.0, 0.95, -2.7], 40], [1322, [0.85, 1.25, 0.4], [2.0, 1.0, -2.65], 42],
+    [1346, [0.6, 1.38, 0.7], [1.8, 1.15, -2.4], 42], [1372, [0.55, 1.4, 0.9], [1.8, 1.15, -2.4], 41]] },
   { f0: 1373, keys: [
     [1373, [2.3, 2.4, 5.6], [2.3, 0.9, -2.0], 46], [1440, [5.6, 2.4, 5.6], [5.8, 0.9, -2.0], 46], [1505, [-3.6, 2.5, 5.6], [-4.0, 0.9, 0.2], 46],
     [1560, [-2.9, 1.55, 4.7], [-4.0, 1.05, 1.2], 42], [1625, [-3.1, 1.45, 4.45], [-4.1, 1.05, 1.1], 40]] },
@@ -121,7 +121,7 @@ export function castAt(f) {
   // ---------- S3 his system
   if (f < 457) { diners(f, C, { r4: { all: { expr: f > 400 ? 'neutral' : undefined, look: -0.4 } } });
     const t = walker('tony', 'tony', tSys, f, { seed: 4, expr: f > 440 ? 'smug' : 'determined', face: [R4[0], R4[1] - 0.5],
-      o: f < 370 ? { R: 'offer', checkR: true } : f < 400 ? { R: 'drop', checkR: f < 388, L: 'offer', chocL: 2 } : f < 438 ? { R: 'drop', chocR: 2, L: 'hip' } : { R: 'raise', chocR: 2, L: 'hip', tilt: 0.06 } });
+      o: f < 370 ? { R: 'offer', checkR: true } : f < 400 ? { R: 'drop', checkR: f < 388, L: 'offer', chocL: 2 } : f < 438 ? { R: 'drop', chocR: 2, L: 'hip' } : { R: 'raise', chocR: 2, chocK: 1.5, L: 'hip', tilt: 0.06 } });
     if (f >= 440) t.face = [4.3, 3.2];
     add(t); return C; }
   // ---------- S4 she gives one
@@ -180,7 +180,7 @@ export function castAt(f) {
 // ================= world state
 const DAYS = ['MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT', 'SUN'];
 export function worldAt(f) {
-  const w = { choc: {}, checks: {}, jars: { his: 0, his2: 0, hers: 0.02 }, jarScale: { his2: 0 }, jarThin: {}, jarWob: {}, day: 'MON', flip: 0, spill: 0, fancy: 0, door: 0, slip: -1 };
+  const w = { choc: {}, checks: {}, jars: { his: 0, his2: 0, hers: 0.02 }, jarScale: { his2: 0 }, jarThin: {}, jarWob: {}, day: f >= 1258 ? '31' : 'MON', flip: 0, spill: 0, fancy: 0, door: 0, slip: -1 };
   // place settings: hers get one (and a second after the comeback), his get two
   const base = (hersN) => { for (const k of ['t6', 'h2', 'h3', 'h4', 'm1']) w.choc[k] = hersN; for (const k of ['r1', 'r2', 'r3', 'r4', 'r5', 'r6']) w.choc[k] = 2; };
   if (f < 147) { base(1); w.choc.t6 = f > 118 ? 2 : 1; w.choc.r4 = 2; w.jars = { his: 0.3, his2: 0, hers: 0.25 }; return w; }
