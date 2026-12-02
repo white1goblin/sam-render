@@ -78,6 +78,7 @@ function scene(f) {
     j.G.rotation.z = w.jarWob?.[k] ?? 0; }
   SET.spill.forEach((b, i) => { const n = w.spill || 0; b.visible = i < n; if (!b.visible) return; const u = Math.min(1, n - i); const [x, y, z] = b.userData.rest; b.position.set(JAR.hers[0] + (x - JAR.hers[0]) * u, y + Math.sin(Math.PI * u) * 0.35 + (1 - u) * 0.45, JAR.hers[1] + (z - JAR.hers[1]) * u); });
   if (SET._day !== w.day) { SET.setDay(w.day, w.month || 'MARCH', !!w.ring); SET._day = w.day; }
+  { const DY = ['MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT', 'SUN']; const n = +w.day; const prev = n ? String(n - 1) : DY[(DY.indexOf(w.day) + 6) % 7] || w.day; if (w.flip > 0 && w.flip < 1 && SET._pday !== prev) { SET.setPageDay(prev, w.month || 'MARCH'); SET._pday = prev; } }
   SET.calPage.visible = w.flip > 0 && w.flip < 1; if (SET.calPage.visible) { SET.calPage.rotation.set(-Math.PI * w.flip * 0.9, 0, 0); SET.calPage.position.set(3.15, 2.64 - Math.cos(Math.PI * w.flip * 0.9) * 0.39, -6.975 + Math.sin(Math.PI * w.flip * 0.9) * 0.39); }
   const hr = 19 + (w.clock ?? t / 60); SET.hands[0].rotation.z = -hr / 12 * Math.PI * 2; SET.hands[1].rotation.z = -(hr % 1) * Math.PI * 2;
   SET.doors.forEach((d) => { d.piv.rotation.y = d.s * (w.door || 0) * 1.1; });
@@ -86,7 +87,7 @@ function scene(f) {
   tint.set(gd.cardTint || '#fff1e2');
   const cast = castAt(f), seen = new Set();
   for (const [id, a] of Object.entries(cast)) { const card = cardFor(id, a.hero); seen.add(id); card.mesh.visible = card.shad.visible = true; card.blob.visible = !a.o.sit;
-    const o = { clean: true, ...a.o };
+    const o = { clean: true, rk: true, ...a.o };
     if (a.face) { const dx = a.face[0] - a.x, dz = a.face[1] - a.z, L = Math.hypot(dx, dz) || 1; const sr = (dx * _r.x + dz * _r.z) / L; const sg = sr >= 0 ? 1 : -1;
       o.facing = sg * Math.max(0.55, Math.min(1, Math.abs(sr) * 1.3)); if (a.turn != null) o.facing *= Math.cos(Math.PI * a.turn);
       if (o.Af) { const sg2 = o.facing >= 0 ? 1 : -1; o.R = sg2 > 0 ? o.Af : o.Ab; o.L = sg2 > 0 ? o.Ab : o.Af; } if (o.look === undefined) o.look = sg * 0.8; else o.look *= sg;

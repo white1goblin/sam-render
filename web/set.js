@@ -92,12 +92,15 @@ export async function buildSet(S) {
     b.userData.rest = [JAR.hers[0] + Math.cos(a) * r, R.counterTop + 0.006 + i * 0.0015, JAR.hers[1] + 0.12 + Math.abs(Math.sin(a)) * r * 0.6]; b.rotation.set(-Math.PI / 2, 0, prand() * 6.28); b.position.set(...b.userData.rest); b.castShadow = true; b.visible = false; S.add(b); R.spill.push(b); }
   // calendar (page redrawn on day change)
   const calC = document.createElement('canvas'); calC.width = 512; calC.height = 640; const calT = new THREE.CanvasTexture(calC); calT.colorSpace = THREE.SRGBColorSpace; calT.anisotropy = 8;
-  R.setDay = (day, month = 'MARCH', ring = false) => { const g = calC.getContext('2d'); g.fillStyle = '#fbf6ea'; g.fillRect(0, 0, 512, 640); g.fillStyle = '#c42a2a'; g.fillRect(0, 0, 512, 150); g.fillStyle = '#fff'; g.font = '900 86px MB'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(month, 256, 80);
+  const calP = document.createElement('canvas'); calP.width = 512; calP.height = 640; const calPT = new THREE.CanvasTexture(calP); calPT.colorSpace = THREE.SRGBColorSpace; calPT.anisotropy = 8;
+  let _cv = calC, _ct = calT;
+  R.setPageDay = (day, month = 'MARCH') => { _cv = calP; _ct = calPT; R.setDay(day, month, false); _cv = calC; _ct = calT; };
+  R.setDay = (day, month = 'MARCH', ring = false) => { const g = _cv.getContext('2d'); g.fillStyle = '#fbf6ea'; g.fillRect(0, 0, 512, 640); g.fillStyle = '#c42a2a'; g.fillRect(0, 0, 512, 150); g.fillStyle = '#fff'; g.font = '900 86px MB'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(month, 256, 80);
     g.fillStyle = '#241726'; g.font = '900 210px MB'; g.fillText(day, 256, 400); for (let x = 60; x < 512; x += 90) { g.fillStyle = '#6a5a50'; g.beginPath(); g.arc(x, 20, 12, 0, 7); g.fill(); }
-    if (ring) { g.strokeStyle = '#2f8a5a'; g.lineWidth = 16; g.beginPath(); g.ellipse(256, 400, 220, 130, -0.05, 0, 7); g.stroke(); } calT.needsUpdate = true; };
+    if (ring) { g.strokeStyle = '#2f8a5a'; g.lineWidth = 16; g.beginPath(); g.ellipse(256, 400, 220, 130, -0.05, 0, 7); g.stroke(); } _ct.needsUpdate = true; };
   R.setDay('MON');
   const cal = plane(0.62, 0.78, M({ map: calT, roughness: 0.9, color: '#b8b0a6' }), 3.15, 2.25, -6.98); cal.castShadow = false;
-  R.calPage = plane(0.62, 0.78, M({ map: calT, roughness: 0.9, color: '#b8b0a6', side: THREE.DoubleSide }), 3.15, 2.25, -6.975); R.calPage.visible = false;
+  R.calPage = plane(0.62, 0.78, M({ map: calPT, roughness: 0.9, color: '#b8b0a6', side: THREE.DoubleSide }), 3.15, 2.25, -6.975); R.calPage.visible = false;
   box(0.04, 0.04, 0.04, M({ color: '#2a2a2a' }), 3.15, 2.66, -6.98);
   // clock
   const clT = tex(256, 256, (g) => { g.fillStyle = '#f6ecd2'; g.beginPath(); g.arc(128, 128, 120, 0, 7); g.fill(); g.lineWidth = 12; g.strokeStyle = '#3a2418'; g.stroke(); for (let i = 0; i < 12; i++) { const a = i / 12 * 6.283; g.lineWidth = 8; g.beginPath(); g.moveTo(128 + Math.sin(a) * 88, 128 - Math.cos(a) * 88); g.lineTo(128 + Math.sin(a) * 108, 128 - Math.cos(a) * 108); g.stroke(); } });
