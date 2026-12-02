@@ -53,7 +53,7 @@ const SH = [
     [966, [1.6, 1.2, 2.6], [-0.3, 1.0, -0.6], 40], [1008, [1.1, 1.25, 2.4], [-0.4, 1.0, -0.7], 38]] },
   { f0: 1012, keys: [[1012, [-2.62, 1.28, -2.78], [-2.84, 0.8, -3.52], 32], [1036, [-2.58, 1.25, -2.84], [-2.84, 0.8, -3.52], 31]] },
   { f0: 1036, keys: [[1036, [2.38, 1.28, -2.28], [2.16, 0.8, -3.02], 32], [1056, [2.42, 1.25, -2.34], [2.16, 0.8, -3.02], 31]] },
-  { f0: 1056, keys: [[1056, [1.75, 1.0, -2.45], [2.16, 0.8, -3.12], 34], [1080, [2.95, 1.0, -2.45], [2.64, 0.8, -3.12], 34]] },
+  { f0: 1056, keys: [[1056, [2.25, 1.95, -2.55], [2.4, 0.8, -3.02], 40], [1080, [2.55, 1.9, -2.6], [2.4, 0.8, -3.02], 38]] },
   { f0: 1080, keys: [[1080, [0.3, 3.3, 5.6], [0.0, 0.3, 0.2], 62], [1110, [0.1, 3.35, 5.5], [-0.1, 0.3, 0.1], 60]] },
   { f0: 1111, keys: [
     [1111, [3.15, 2.2, -5.1], [3.15, 2.2, -6.9], 36], [1138, [3.45, 1.5, -4.7], [3.45, 1.3, -6.3], 36], [1172, [3.4, 1.5, -4.4], [3.4, 1.32, -6.3], 38],
@@ -147,8 +147,8 @@ export function castAt(f) {
   if (f < 1111) { diners(f, C, { h3: { all: { expr: 'happy' } }, r1: { all: { expr: 'neutral' } } }); return C; }
   // ---------- S9 Friday + end of month
   if (f < 1258) { const late = f > 1175;
-    add({ id: 'gina', x: 3.85, z: -5.5, k: 1, face: [3.45, -6.3], hero: true, o: { who: 'gina', expr: blink(f, 3) ? 'blink' : (late ? 'happy' : 'delight'), L: 'basket', basketL: true, R: late ? 'hip' : 'up', look: -0.6, bob: Math.round(Math.sin(f / 6) * 2) } });
-    add({ id: 'tony', x: 2.35, z: -5.45, k: 1, face: [2.85, -6.3], hero: true, o: { who: 'tony', expr: blink(f, 4) ? 'blink' : 'sad', L: 'hang', R: 'hang', tilt: -0.08, look: 0.5 } });
+    add({ id: 'gina', x: 3.68, z: -5.5, k: 1, face: [3.45, -6.3], hero: true, o: { who: 'gina', expr: blink(f, 3) ? 'blink' : (late ? 'happy' : 'delight'), L: 'basket', basketL: true, R: late ? 'hip' : 'up', look: -0.6, bob: Math.round(Math.sin(f / 6) * 2) } });
+    add({ id: 'tony', x: 2.52, z: -5.45, k: 1, face: [2.85, -6.3], hero: true, o: { who: 'tony', expr: blink(f, 4) ? 'blink' : 'sad', L: 'hang', R: 'hang', tilt: -0.08, look: 0.5 } });
     return C; }
   // ---------- S10 more chocolate
   if (f < 1373) { const bored = f > 1300; diners(f, C, { r1: { all: { expr: f > 1345 ? 'bored' : bored ? 'unsure' : 'neutral', look: 0.6 } } });
