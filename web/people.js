@@ -4,13 +4,14 @@ const OL = '#241726', INK = '#241726';
 const P = (g) => g.beginPath();
 function ell(g, x, y, rx, ry, fill, lw = 0, stroke = OL, rot = 0) { P(g); g.ellipse(x, y, Math.max(0.1, rx), Math.max(0.1, ry), rot, 0, Math.PI * 2); if (fill) { g.fillStyle = fill; g.fill(); } if (lw) { g.lineWidth = lw; g.strokeStyle = stroke; g.stroke(); } }
 function path(g, pts, w, col) { P(g); g.moveTo(...pts[0]); for (let i = 1; i < pts.length; i++) { const p = pts[i]; if (p.length === 4) g.quadraticCurveTo(p[0], p[1], p[2], p[3]); else g.lineTo(p[0], p[1]); } g.lineCap = 'round'; g.lineJoin = 'round'; g.lineWidth = w; g.strokeStyle = col; g.stroke(); }
-function noise(g, x, y, w, h, a, seed = 1) { let s = seed; const r = () => (s = (s * 16807) % 2147483647) / 2147483647; g.save(); g.globalAlpha = a; for (let i = 0; i < w * h / 90; i++) { g.fillStyle = r() > 0.5 ? '#000' : '#fff'; g.fillRect(x + r() * w, y + r() * h, 2, 2); } g.restore(); }
+function noise(g, x, y, w, h, a, seed = 1) { if (CLEAN) return; let s = seed; const r = () => (s = (s * 16807) % 2147483647) / 2147483647; g.save(); g.globalAlpha = a; for (let i = 0; i < w * h / 90; i++) { g.fillStyle = r() > 0.5 ? '#000' : '#fff'; g.fillRect(x + r() * w, y + r() * h, 2, 2); } g.restore(); }
 
 
-const stitch = (g, pts, col = 'rgba(20,10,20,0.38)', w = 2.2) => { g.save(); g.setLineDash([7, 6]); path(g, pts, w, col); g.restore(); };
+let CLEAN = false;
+const stitch = (g, pts, col = 'rgba(20,10,20,0.38)', w = 2.2) => { if (CLEAN) return; g.save(); g.setLineDash([7, 6]); path(g, pts, w, col); g.restore(); };
 const rr = (g, x, y, w, h, r) => { P(g); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); };
 const btn = (g, x, y, r = 6, col = '#e8d6a8') => { ell(g, x, y, r, r, col, 3, OL); ell(g, x - 1.5, y - 1, 1.2, 1.2, OL); ell(g, x + 1.5, y + 1, 1.2, 1.2, OL); };
-const weave = (g, x0, y0, w, h, a0 = 0.07, step = 7) => { const a = a0 * 0.4; g.save(); g.globalAlpha = a; g.strokeStyle = '#000'; g.lineWidth = 1; for (let x = x0; x < x0 + w; x += step) { P(g); g.moveTo(x, y0); g.lineTo(x + h * 0.2, y0 + h); g.stroke(); } g.globalAlpha = a * 0.7; g.strokeStyle = '#fff'; for (let y = y0; y < y0 + h; y += step) { P(g); g.moveTo(x0, y); g.lineTo(x0 + w, y + 3); g.stroke(); } g.restore(); };
+const weave = (g, x0, y0, w, h, a0 = 0.07, step = 7) => { if (CLEAN) return; const a = a0 * 0.4; g.save(); g.globalAlpha = a; g.strokeStyle = '#000'; g.lineWidth = 1; for (let x = x0; x < x0 + w; x += step) { P(g); g.moveTo(x, y0); g.lineTo(x + h * 0.2, y0 + h); g.stroke(); } g.globalAlpha = a * 0.7; g.strokeStyle = '#fff'; for (let y = y0; y < y0 + h; y += step) { P(g); g.moveTo(x0, y); g.lineTo(x0 + w, y + 3); g.stroke(); } g.restore(); };
 function clothes(g, C, bx, by, hipY, bodyW, f) {
   const W2 = 120, ox = f * 8;
   // pants: pockets, fly seam, crease
@@ -85,23 +86,33 @@ export function person(g, cx, gy, o = {}) {
   const C = { ...CAST[o.who || 'benny'], ...(o.style || {}) };
   const ex = o.expr || 'neutral', f = o.facing || 0, sit = !!o.sit, look = o.look || 0, lookY = o.lookY || 0;
   const HK = o.headK ?? 1.0;
-  const R = 120, LW = 9, bodyH = 240, bodyW = 92, HX = 1.0, HY = 1.0;
+  CLEAN = !!o.clean; const LIMB = CLEAN ? 8.5 : 13, HAND = CLEAN ? 10 : 13;
+  const R = 120, LW = CLEAN ? 6 : 9, bodyH = 240, bodyW = 92, HX = 1.0, HY = 1.0;
   const LEG = o.legLen ?? 290, LK = LEG / 150; // long thin Rick-style legs
-  const legL = sit ? 0 : LEG, hipY = sit ? gy - (o.seat || 252) : gy - legL - 8 + (o.dip || 0), by = hipY - bodyH + 18;
+  const legL = sit ? 0 : LEG, hipY0 = gy - legL - 8; let hipY = sit ? gy - (o.seat || 252) : hipY0 + (o.dip || 0);
+  if (!sit && o.legs === 'walk2') { const half = o.half || 120, SF = 0.6; let best = 0; for (const off of [0, 0.5]) { const q = (((o.ph || 0) + off) % 1 + 1) % 1; if (q < SF) { const xo = half * (1 - 2 * q / SF); const drop = LEG - Math.sqrt(Math.max(0, LEG * LEG - xo * xo)); best = Math.max(best, -drop); } }
+    hipY = hipY0 + 0.5 * -best + (o.dip || 0); }
+  const by = hipY - bodyH + 18;
   const bx = cx + f * 6;
-  const hx = cx + f * 4 + (o.hdx || 0), hy = by - R * 0.8 + 18 + (o.bob || 0);
+  const hx = cx + f * 4 + (o.hdx || 0) + (o.lean || 0), hy = by - R * 0.8 + 18 + (o.bob || 0);
   const HS = C.hs || [0.04, 0.6, 0.03, 1.2]; // lopsided head: [a1, phase1, a2, phase2]
   const headP = () => { P(g); for (let i = 0; i <= 72; i++) { const t = i / 72 * Math.PI * 2, k = 1 + HS[0] * Math.cos(t - HS[1] - f * 0.6) + HS[2] * Math.cos(2 * t - HS[3]) - (Math.sin(t) > 0 ? 0.015 * Math.sin(t) ** 4 : 0);
     const x = hx + Math.cos(t) * R * HX * k, y = hy + Math.sin(t) * R * HY * k; i ? g.lineTo(x, y) : g.moveTo(x, y); } g.closePath(); };
   // shoes
-  const shoe = (x, y, d) => { P(g); g.moveTo(x - 20 * d, y - 22); g.quadraticCurveTo(x + 2 * d, y - 30, x + 14 * d, y - 18); g.quadraticCurveTo(x + 40 * d, y - 14, x + 40 * d, y - 2); g.lineTo(x + 38 * d, y + 3); g.lineTo(x - 22 * d, y + 3); g.closePath(); g.fillStyle = C.shoe; g.fill(); g.lineWidth = 4; g.strokeStyle = OL; g.stroke();
-    path(g, [[x - 21 * d, y - 2], [x + 39 * d, y - 2]], 4, '#4a3a40'); path(g, [[x + 22 * d, y - 16], [x + 26 * d, y - 4]], 2.5, 'rgba(0,0,0,0.4)'); ell(g, x + 32 * d, y - 9, 5, 3, 'rgba(255,255,255,0.35)'); };
+  const shoe = (x, y, d) => { if (CLEAN) { g.save(); g.translate(x, y); g.scale(0.62, 0.62); g.translate(-x, -y); } P(g); g.moveTo(x - 20 * d, y - 22); g.quadraticCurveTo(x + 2 * d, y - 30, x + 14 * d, y - 18); g.quadraticCurveTo(x + 40 * d, y - 14, x + 40 * d, y - 2); g.lineTo(x + 38 * d, y + 3); g.lineTo(x - 22 * d, y + 3); g.closePath(); g.fillStyle = C.shoe; g.fill(); g.lineWidth = 4; g.strokeStyle = OL; g.stroke();
+    path(g, [[x - 21 * d, y - 2], [x + 39 * d, y - 2]], 4, '#4a3a40'); path(g, [[x + 22 * d, y - 16], [x + 26 * d, y - 4]], 2.5, 'rgba(0,0,0,0.4)'); ell(g, x + 32 * d, y - 9, 5, 3, 'rgba(255,255,255,0.35)'); if (CLEAN) g.restore(); };
   if (!sit) { const L = o.legs || 'stand', ph = o.ph || 0;
-    const lg = (s) => { const hx2 = bx + s * 26; let fx, kx, lift = 0;
+    const lg = (s) => { const hx2 = bx + s * (L === 'walk2' ? 9 : 26); let fx, kx, lift = 0;
+      if (L === 'walk2') { const q = ((ph + (s > 0 ? 0 : 0.5)) % 1 + 1) % 1, d = f >= 0 ? 1 : -1, half = o.half || 120, SF = 0.6;
+        let xo, li = 0; if (q < SF) xo = half * (1 - 2 * q / SF); else { const u = (q - SF) / (1 - SF), e = u * u * u * (u * (u * 6 - 15) + 10); xo = -half + 2 * half * e; li = Math.sin(Math.PI * u) * (o.liftPx || 34) * Math.pow(Math.sin(Math.PI * u), 0.3); }
+        fx = hx2 + d * xo; const fy = gy - 8 - li; const Lt = (gy - 8 - hipY0) * 0.5 * 1.012, Dx = fx - hx2, Dy = fy - hipY, D = Math.min(Math.hypot(Dx, Dy), 2 * Lt - 0.01);
+        const hh = Math.sqrt(Math.max(0, Lt * Lt - D * D / 4)), nx = Dx / Math.hypot(Dx, Dy), ny = Dy / Math.hypot(Dx, Dy); let px = -ny, py = nx; if (px * d < 0) { px = -px; py = -py; }
+        const kx2 = hx2 + nx * D / 2 + px * hh, ky2 = hipY + ny * D / 2 + py * hh; const ex = hx2 + nx * D, ey2 = hipY + ny * D;
+        path(g, [[hx2, hipY], [kx2, ky2], [ex, ey2]], LIMB, INK); const tilt = li > 1 ? -d * Math.min(0.35, li / 90) : 0; g.save(); g.translate(ex, gy - 2 - li); g.rotate(tilt); shoe(0, 0, d); g.restore(); return; }
       if (L === 'walk') { const a = Math.sin((ph + (s > 0 ? 0 : 0.5)) * Math.PI * 2); fx = hx2 + a * 46 * LK * (f >= 0 ? 1 : -1) + s * 6; lift = Math.max(0, Math.cos((ph + (s > 0 ? 0 : 0.5)) * Math.PI * 2)) * 18 * LK; kx = (hx2 + fx) / 2 + 22 * (f >= 0 ? 1 : -1); }
       else if (L === 'tiptoe') { fx = hx2 + s * 8; kx = hx2 + s * 4; lift = 10; }
       else { fx = hx2 + s * 12; kx = hx2 + s * 6; }
-      path(g, [[hx2, hipY], [kx, hipY + (gy - hipY) * 0.5 - lift * 0.4], [fx, gy - 8 - lift]], 13, INK); shoe(fx, gy - 2 - lift, f ? (f > 0 ? 1 : -1) : s); };
+      path(g, [[hx2, hipY], [kx, hipY + (gy - hipY) * 0.5 - lift * 0.4], [fx, gy - 8 - lift]], LIMB, INK); shoe(fx, gy - 2 - lift, f ? (f > 0 ? 1 : -1) : s); };
     lg(-1); lg(1); }
   else if (o.legsVisible !== false) { const d = f > 0.3 ? 1 : f < -0.3 ? -1 : 0;
     for (const s of [-1, 1]) { const hx2 = bx + s * 22; if (d) { const kx = hx2 + 165 * d; path(g, [[hx2, hipY], [kx, hipY + 4], [kx + 6 * d, gy - 8]], 13, INK); shoe(kx + 6 * d, gy - 2, d); }
@@ -111,6 +122,7 @@ export function person(g, cx, gy, o = {}) {
   const sx0 = (s) => bx + s * (bodyW * 0.8 - 6), sy = by + 46, wj = o.wj || 0;
   const armPts = (s, kind) => { const sx = sx0(s);
     switch (kind) {
+      case 'swing': { const a = (o.armA || 0) * (s < 0 ? 1 : -1), d = f >= 0 ? 1 : -1; return [[sx, sy], [sx + s * 14 + d * a * 26, sy + 66], [sx + s * 10 + d * a * 62, sy + 128 - Math.abs(a) * 12]]; }
       case 'hip': return [[sx, sy], [sx + s * 58, sy + 46], [sx + s * 8, sy + 92]];
       case 'up': return [[sx, sy], [sx + s * 74, sy - 40], [sx + s * 96, sy - 120]];
       case 'lift': return [[sx, sy], [sx + s * 40, sy - 70 - (o.reach || 0) * 0.5], [sx + s * 30, sy - 170 - (o.reach || 0)]];
@@ -135,7 +147,7 @@ export function person(g, cx, gy, o = {}) {
       default: return [[sx, sy], [sx + s * 30, sy + 64], [sx + s * 32, sy + 138]];
     } };
   const hands = {};
-  const drawArm = (s, kind) => { const pts = armPts(s, kind); path(g, pts, 13, INK); const h = pts[pts.length - 1]; ell(g, h[0], h[1], 13, 13, INK); hands[s < 0 ? 'L' : 'R'] = h; };
+  const drawArm = (s, kind) => { const pts = armPts(s, kind); path(g, pts, LIMB, INK); const h = pts[pts.length - 1]; ell(g, h[0], h[1], HAND, HAND, INK); hands[s < 0 ? 'L' : 'R'] = h; };
   const kinds = { [-1]: o.L || 'hang', [1]: o.R || 'hang' };
   for (const s of [-1, 1]) if (!FRONT.has(kinds[s])) drawArm(s, kinds[s]);
   // body

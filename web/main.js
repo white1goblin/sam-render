@@ -37,7 +37,7 @@ const hs = new HueSaturationEffect({ saturation: 0.2 }), bc = new BrightnessCont
 composer.addPass(new EffectPass(cam, bloom, hs, bc, new VignetteEffect({ offset: 0.38, darkness: 0.35 })));
 composer.addPass(new EffectPass(cam, new SMAAEffect()));
 
-const PX = 530, CWp = 1000, CHp = 1000, GY = 900, RES = 1.5;
+const PX = 530, CWp = 1000, CHp = 1000, GY = 900, RES = 2;
 const cardGeo = new THREE.PlaneGeometry(CWp / PX, CHp / PX); cardGeo.translate(0, (GY - CHp / 2) / PX, 0);
 const blobT = cvt(128, 128, (g) => { const gr = g.createRadialGradient(64, 64, 0, 64, 64, 64); gr.addColorStop(0, 'rgba(20,12,20,0.55)'); gr.addColorStop(1, 'rgba(20,12,20,0)'); g.fillStyle = gr; g.fillRect(0, 0, 128, 128); });
 class Card { constructor() { this.c = document.createElement('canvas'); this.c.width = CWp * RES; this.c.height = CHp * RES; this.g = this.c.getContext('2d', { willReadFrequently: true });
@@ -68,6 +68,7 @@ function scene(f) {
     const o = { ...a.o };
     if (a.face) { const dx = a.face[0] - a.x, dz = a.face[1] - a.z, L = Math.hypot(dx, dz) || 1; const sr = (dx * _r.x + dz * _r.z) / L; const sg = sr >= 0 ? 1 : -1;
       o.facing = sg * Math.max(0.55, Math.min(1, Math.abs(sr) * 1.3)); if (o.Af) { o.R = sg > 0 ? o.Af : o.Ab; o.L = sg > 0 ? o.Ab : o.Af; } if (o.look === undefined) o.look = sg * 0.8; else o.look *= sg; }
+    if (o.halfM) { const dx = a.face[0] - a.x, dz = a.face[1] - a.z, L = Math.hypot(dx, dz) || 1; const pr = Math.abs((dx * _r.x + dz * _r.z) / L); o.half = Math.round(o.halfM * (PX / 1.3 / (a.k || 1)) * Math.max(0.3, pr)); delete o.halfM; if (o.Af === 'swing') { o.L = o.R = 'swing'; } }
     delete o.Af; delete o.Ab;
     card.draw(o, Math.round((a.sh ?? 0.8) * 10) / 10);
     const gy0 = Math.abs(a.z) < 1.36 ? 0.045 : 0.0; card.mesh.position.set(a.x, (a.y || 0) + gy0, a.z); card.mesh.scale.setScalar((a.k || 1) * 1.3);
