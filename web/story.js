@@ -8,46 +8,68 @@ const s5 = (t) => t * t * t * (t * (t * 6 - 15) + 10);
 const back = (t) => { const c = 1.9; t = cl(t); return 1 + (c + 1) * Math.pow(t - 1, 3) + c * Math.pow(t - 1, 2); };
 const cr = (p0, p1, p2, p3, t) => { const t2 = t * t, t3 = t2 * t; return 0.5 * (2 * p1 + (-p0 + p2) * t + (2 * p0 - 5 * p1 + 4 * p2 - p3) * t2 + (-p0 + 3 * p1 - 3 * p2 + p3) * t3); };
 
+// ================= walking: waypoints [frame, x, z]; phase integrates distance so planted feet never slide
+const HALF = 0.19, SF = 0.6;
+function mkPath(pts) { const f0 = pts[0][0], f1 = pts[pts.length - 1][0]; const X = [], Z = [], PH = [], V = [];
+  const pos = (f) => { if (f <= pts[0][0]) return [pts[0][1], pts[0][2]]; for (let i = 0; i < pts.length - 1; i++) { const [fa, xa, za] = pts[i], [fb, xb, zb] = pts[i + 1]; if (f <= fb) { const u = s5(cl((f - fa) / (fb - fa))); return [lerp(xa, xb, u), lerp(za, zb, u)]; } } const L = pts[pts.length - 1]; return [L[1], L[2]]; };
+  let ph = 0, px = pos(f0 - 1);
+  for (let f = f0 - 1; f <= f1 + 1; f++) { const p = pos(f); const d = Math.hypot(p[0] - px[0], p[1] - px[1]); const v = d * 30; const hm = HALF * cl(v / 0.7, 0.35, 1); ph += d / (2 * hm / SF); X.push(p[0]); Z.push(p[1]); PH.push(ph); V.push(v); px = p; }
+  const fn = (f) => { const k = cl(Math.round(f) - (f0 - 1), 0, X.length - 1), k2 = cl(k + 3, 0, X.length - 1), k0 = cl(k - 3, 0, X.length - 1);
+    return { x: X[k], z: Z[k], ph: PH[k] % 1, v: V[k], dir: [X[k2] - X[k0], Z[k2] - Z[k0]] }; };
+  fn.smooth = (f) => { let x = 0, z = 0; for (let d = -8; d <= 8; d++) { const k = cl(Math.round(f + d) - (f0 - 1), 0, X.length - 1); x += X[k]; z += Z[k]; } return [x / 17, z / 17]; };
+  return fn; }
+const blink = (f, s) => ((f + s * 29 + 31) % (83 + s * 7)) < 3;
+const gHook = mkPath([[-30, -3.75, 1.65], [0, -3.45, 2.05], [56, -3.0, 2.9], [86, -3.0, 2.9], [100, -3.08, 2.75], [128, -3.62, 1.92], [400, -3.62, 1.92]]);
+const gRace = mkPath([[147, -3.62, 1.92], [175, -3.3, 1.5], [215, -2.4, -1.2], [262, -2.1, -2.6], [310, -2.1, -2.7]]);
+const tRace = mkPath([[147, 1.0, -2.0], [190, 1.3, -0.4], [240, 2.9, 0.2], [300, 4.4, -0.6], [330, 4.45, -0.55]]);
+const tSys = mkPath([[318, 4.35, -1.2], [366, 4.95, 1.78], [460, 4.95, 1.78]]);
+const gOne = mkPath([[440, -1.6, -2.5], [470, -2.02, -2.75], [520, -2.02, -2.75]]);
+const g7 = mkPath([[766, -3.62, 1.92], [848, -3.62, 1.92], [868, -3.3, 1.2], [906, -2.55, -1.1], [935, -2.55, -1.1], [964, -3.55, 1.85], [1010, -3.6, 1.9]]);
+const gYou = mkPath([[1505, -3.62, 1.92], [1518, -3.62, 1.92], [1532, -3.1, 2.9], [1540, -3.1, 2.9], [1556, -3.62, 1.92], [1630, -3.62, 1.92]]);
+const gSci = mkPath([[1740, -3.62, 1.92], [1765, -3.2, 2.85], [1778, -3.2, 2.85], [1796, -3.62, 1.92], [1830, -3.62, 1.92]]);
+const tHook = mkPath([[1840, 2.45, 1.5], [1868, 2.6, 1.75], [1925, 3.15, 2.85], [1958, 3.15, 2.85], [1972, 3.08, 2.7], [1999, 2.8, 2.2]]);
+
 // ================= camera: one shot = one continuous Catmull-Rom move through keys [frame, pos, tgt, fov, range?]
-// (keys are eased in time between neighbours by default so every move starts and lands softly; 'lin' keeps constant speed)
+// a shot with 'follow' treats pos/tgt as offsets from the smoothed position of a walker, so the subject always stays framed
 const SH = [
-  { f0: -99, keys: [ // S1 hook: she walks AWAY toward us, stops, turns back to table six with one more chocolate
-    [0, [-2.05, 1.02, 5.35], [-3.15, 1.12, 2.55], 40], [40, [-1.95, 1.0, 5.75], [-2.85, 1.1, 3.0], 41], [64, [-1.98, 1.02, 5.85], [-2.78, 1.12, 3.1], 41],
-    [96, [-2.25, 1.12, 5.2], [-3.3, 1.1, 2.4], 40], [124, [-2.95, 1.26, 3.55], [-4.05, 1.12, 1.0], 38], [146, [-3.05, 1.3, 3.25], [-4.15, 1.12, 0.75], 37]] },
-  { f0: 147, keys: [ // S2 crane up and back into a high wide of the busy room, then swoop down onto the two empty tip jars
-    [147, [-3.05, 1.3, 3.25], [-4.15, 1.12, 0.75], 37], [190, [-2.0, 2.6, 5.2], [-1.2, 0.9, -0.5], 46], [232, [0.2, 3.35, 5.6], [0.6, 0.6, -2.0], 50],
-    [262, [2.2, 2.6, 0.2], [3.0, 1.0, -5.5], 44], [292, [3.0, 1.45, -4.3], [3.15, 1.18, -6.3], 36], [317, [3.08, 1.38, -4.55], [3.15, 1.2, -6.3], 34]] },
-  { f0: 318, cut: true, keys: [ // S3 whip right to him: he walks to his table, drops two chocolates each, "Two!"
-    [318, [3.6, 1.35, -3.6], [4.7, 1.2, -1.2], 40], [340, [3.5, 1.2, 4.2], [4.9, 1.1, 0.6], 40], [372, [3.8, 1.12, 4.0], [5.2, 1.05, 1.0], 38],
-    [410, [4.25, 1.08, 3.45], [5.5, 0.98, 1.05], 36], [440, [4.4, 1.24, 3.0], [5.0, 1.38, 1.85], 34], [456, [4.45, 1.26, 2.92], [5.02, 1.4, 1.86], 33]] },
-  { f0: 457, cut: true, keys: [ // S4 whip back left: she gives one. Insert: just one.
-    [457, [-1.0, 1.3, -0.5], [-2.3, 1.15, -2.9], 38], [478, [-1.3, 1.22, -0.9], [-2.5, 1.1, -3.1], 37], [490, [-2.25, 0.98, -2.6], [-2.8, 0.8, -3.55], 32], [512, [-2.38, 0.95, -2.75], [-2.82, 0.8, -3.6], 30]] },
-  { f0: 513, cut: true, keys: [ // S5 at the counter: he laughs, she doubts
-    [513, [3.15, 1.5, -2.9], [3.0, 1.3, -5.9], 42], [560, [3.1, 1.45, -3.3], [3.0, 1.32, -5.9], 40], [606, [3.0, 1.42, -3.7], [2.8, 1.35, -5.9], 38]] },
-  { f0: 607, cut: true, keys: [ // S6 a week of nights: calendar flips, his jar fills, second jar, hers "on a diet"
-    [607, [3.0, 1.62, -4.25], [3.0, 1.55, -6.6], 42], [700, [2.85, 1.5, -4.45], [2.75, 1.4, -6.5], 40], [722, [3.45, 1.3, -5.2], [3.72, 1.25, -6.35], 34], [762, [3.62, 1.24, -5.5], [3.75, 1.22, -6.35], 30]] },
-  { f0: 766, cut: true, keys: [ // S7 the move: one chocolate, walks toward the kitchen, stops halfway, turns, comes back, gives another
-    [766, [-2.2, 1.28, 4.3], [-3.9, 1.15, 1.35], 40], [812, [-2.55, 1.24, 3.75], [-4.0, 1.12, 1.25], 39], [846, [-1.85, 1.15, 3.1], [-3.4, 1.1, 0.7], 41],
-    [880, [-0.55, 1.05, 1.2], [-2.35, 1.1, -1.0], 42], [912, [-0.45, 1.05, 0.3], [-2.25, 1.12, -1.75], 40], [940, [-0.5, 1.08, 0.5], [-2.3, 1.12, -1.55], 40],
-    [966, [-1.75, 1.2, 3.2], [-3.55, 1.12, 1.05], 40], [1008, [-3.05, 1.32, 3.1], [-4.2, 1.15, 0.7], 37]] },
-  { f0: 1012, cut: true, keys: [ // S8 same chocolates, same food, same tables: slide between her table and his
-    [1012, [-2.65, 2.05, -1.9], [-2.6, 0.8, -3.4], 40], [1050, [2.35, 2.05, -1.4], [2.4, 0.8, -2.9], 40], [1058, [2.15, 0.98, -2.2], [2.4, 0.82, -3.0], 34],
-    [1080, [-2.4, 0.98, -2.7], [-2.6, 0.82, -3.5], 34], [1110, [0.0, 3.4, -0.4], [0.0, 0.5, -3.1], 52]] },
-  { f0: 1111, cut: true, keys: [ // S9 Friday: calendar, then her jar overflowing; end of the month: pull back to both of them
-    [1111, [3.2, 2.15, -5.4], [3.15, 2.2, -6.9], 36], [1138, [3.55, 1.45, -5.1], [3.72, 1.25, -6.35], 36], [1172, [3.5, 1.42, -4.85], [3.7, 1.25, -6.35], 38],
-    [1215, [3.1, 1.6, -3.3], [3.0, 1.45, -6.2], 44], [1257, [3.0, 1.62, -2.9], [3.0, 1.5, -6.2], 46]] },
-  { f0: 1258, cut: true, keys: [ // S10 more chocolate, three each, fancy ones, nothing works
-    [1258, [2.3, 1.3, -0.25], [2.4, 1.0, -2.9], 40], [1300, [2.1, 1.12, -1.05], [2.4, 0.9, -3.0], 36], [1322, [2.6, 1.2, -0.9], [2.4, 1.0, -3.0], 38],
-    [1346, [3.1, 1.35, -0.6], [2.2, 1.2, -2.6], 40], [1372, [3.25, 1.38, -0.4], [2.1, 1.25, -2.5], 38]] },
-  { f0: 1373, cut: true, keys: [ // S11 "You see": high slow move over rows of identical two-chocolate tables, then down into table six
-    [1373, [3.8, 3.3, 3.8], [3.4, 0.6, -0.6], 46], [1440, [5.2, 3.0, -0.4], [4.0, 0.6, -2.8], 46], [1505, [-1.0, 3.2, 3.6], [-3.4, 0.6, 0.8], 46],
-    [1560, [-2.5, 1.55, 3.6], [-3.9, 1.1, 1.0], 40], [1625, [-3.25, 1.3, 2.85], [-4.2, 1.15, 0.8], 36]] },
-  { f0: 1626, cut: true, keys: [ // S12 owing a favor; the tip line
-    [1626, [-3.6, 1.28, 2.6], [-4.45, 1.18, 0.65], 34], [1668, [-3.7, 1.26, 2.45], [-4.45, 1.16, 0.65], 33], [1676, [-4.12, 1.45, 1.66], [-4.14, 0.79, 1.47], 32], [1738, [-4.13, 1.32, 1.6], [-4.14, 0.79, 1.47], 28]] },
-  { f0: 1740, cut: true, keys: [ // S13 scientists: over the observer's shoulder to her move, then her jar wins
-    [1740, [-7.6, 1.45, 5.2], [-5.0, 1.1, 1.6], 40], [1800, [-7.0, 1.55, 5.4], [-4.3, 1.1, 1.4], 42], [1826, [3.4, 1.45, -5.0], [3.75, 1.3, -6.35], 34], [1866, [3.58, 1.36, -5.4], [3.75, 1.32, -6.35], 30]] },
-  { f0: 1868, cut: true, keys: [ // S14 his last night: mirror of the hook
-    [1868, [3.95, 1.02, 5.35], [2.85, 1.12, 2.55], 40], [1915, [4.05, 1.0, 5.75], [3.15, 1.1, 3.0], 41], [1945, [4.02, 1.02, 5.85], [3.22, 1.12, 3.1], 41], [1992, [3.9, 1.08, 5.45], [2.9, 1.12, 2.6], 40]] },
+  { f0: -99, follow: gHook, keys: [
+    [0, [1.2, 1.0, 3.3], [-0.3, 1.05, -0.4], 40], [56, [1.15, 1.0, 2.8], [-0.3, 1.05, -0.4], 40], [86, [1.1, 1.05, 2.75], [-0.3, 1.05, -0.4], 40],
+    [128, [0.95, 1.2, 2.6], [-0.5, 1.0, -0.8], 39], [146, [0.9, 1.22, 2.55], [-0.5, 1.0, -0.8], 38]] },
+  { f0: 147, keys: [
+    [147, [-2.72, 1.22, 4.47], [-4.12, 1.0, 1.12], 38], [190, [-3.6, 2.9, 5.4], [-3.9, 0.7, -2.0], 46], [240, [2.2, 2.9, 5.4], [2.4, 0.7, -2.0], 46],
+    [280, [3.1, 1.6, -3.4], [3.15, 1.25, -6.3], 40], [317, [3.12, 1.5, -3.7], [3.15, 1.25, -6.3], 38]] },
+  { f0: 318, follow: tSys, keys: [
+    [318, [-1.6, 1.25, 3.2], [0.2, 1.0, -0.5], 40], [366, [-1.2, 1.15, 2.8], [0.35, 0.95, -0.4], 40], [410, [-0.9, 1.1, 2.35], [0.35, 0.92, -0.4], 38],
+    [440, [-0.6, 1.25, 2.05], [0.05, 1.2, 0], 36], [456, [-0.58, 1.26, 1.98], [0.05, 1.22, 0], 35]] },
+  { f0: 457, keys: [
+    [457, [-0.6, 1.25, 0.2], [-2.3, 1.0, -2.9], 40], [478, [-0.9, 1.2, -0.2], [-2.35, 1.0, -3.0], 40], [490, [-2.62, 1.08, -2.95], [-2.84, 0.8, -3.52], 30], [512, [-2.66, 1.04, -3.05], [-2.84, 0.8, -3.52], 29]] },
+  { f0: 513, keys: [
+    [513, [3.1, 1.45, -2.6], [3.1, 1.2, -5.6], 46], [560, [3.05, 1.4, -2.9], [3.1, 1.2, -5.6], 45], [606, [3.0, 1.38, -3.15], [3.05, 1.22, -5.6], 44]] },
+  { f0: 607, keys: [
+    [607, [3.15, 1.75, -3.9], [3.15, 1.6, -6.6], 42], [700, [3.1, 1.62, -4.0], [3.1, 1.5, -6.5], 42], [722, [3.4, 1.42, -4.6], [3.45, 1.3, -6.3], 36], [762, [3.43, 1.38, -4.8], [3.45, 1.3, -6.3], 34]] },
+  { f0: 766, follow: g7, keys: [
+    [766, [1.5, 1.25, 2.8], [-0.3, 1.0, -0.6], 40], [812, [1.2, 1.2, 2.5], [-0.3, 1.0, -0.6], 40], [848, [1.6, 1.1, 2.4], [-0.2, 1.05, -0.6], 40],
+    [880, [2.4, 1.05, 1.0], [-0.3, 1.1, -0.5], 42], [912, [2.3, 1.05, 1.3], [-0.3, 1.1, -0.5], 42], [940, [2.2, 1.1, 1.4], [-0.3, 1.1, -0.5], 42],
+    [966, [1.6, 1.2, 2.6], [-0.3, 1.0, -0.6], 40], [1008, [1.1, 1.25, 2.4], [-0.4, 1.0, -0.7], 38]] },
+  { f0: 1012, keys: [[1012, [-2.62, 1.08, -2.95], [-2.84, 0.8, -3.52], 30], [1036, [-2.55, 1.06, -3.0], [-2.84, 0.8, -3.52], 30]] },
+  { f0: 1036, keys: [[1036, [2.38, 1.08, -2.45], [2.16, 0.8, -3.02], 30], [1056, [2.45, 1.06, -2.5], [2.16, 0.8, -3.02], 30]] },
+  { f0: 1056, keys: [[1056, [1.7, 0.98, -2.3], [2.3, 0.82, -3.1], 34], [1080, [3.0, 0.98, -2.3], [2.5, 0.82, -3.1], 34]] },
+  { f0: 1080, keys: [[1080, [0.2, 3.2, 5.2], [0.2, 0.6, -1.8], 54], [1110, [0.0, 3.3, 5.0], [0.1, 0.6, -1.9], 52]] },
+  { f0: 1111, keys: [
+    [1111, [3.15, 2.2, -5.1], [3.15, 2.2, -6.9], 36], [1138, [3.45, 1.5, -4.7], [3.45, 1.3, -6.3], 36], [1172, [3.4, 1.5, -4.4], [3.4, 1.32, -6.3], 38],
+    [1215, [3.1, 1.65, -3.0], [3.1, 1.5, -6.2], 46], [1257, [3.1, 1.68, -2.8], [3.1, 1.5, -6.2], 46]] },
+  { f0: 1258, keys: [
+    [1258, [3.9, 1.3, 0.2], [2.7, 1.0, -2.7], 40], [1300, [3.3, 1.12, -0.6], [2.6, 0.95, -2.8], 38], [1322, [3.6, 1.2, -0.5], [2.7, 1.0, -2.75], 40],
+    [1346, [4.0, 1.35, -0.3], [2.9, 1.2, -2.5], 40], [1372, [4.1, 1.38, -0.1], [2.9, 1.22, -2.5], 39]] },
+  { f0: 1373, keys: [
+    [1373, [2.3, 3.0, 5.6], [2.3, 0.7, -2.0], 46], [1440, [5.6, 3.0, 5.6], [5.8, 0.7, -2.0], 46], [1505, [-3.9, 2.8, 5.5], [-4.0, 0.8, 0.0], 46],
+    [1560, [-3.1, 1.55, 4.0], [-4.1, 1.05, 1.1], 40], [1625, [-3.4, 1.4, 3.6], [-4.15, 1.05, 1.0], 38]] },
+  { f0: 1626, keys: [[1626, [-4.75, 1.2, 2.8], [-4.45, 1.12, 0.6], 34], [1675, [-4.7, 1.18, 2.6], [-4.45, 1.12, 0.6], 33]] },
+  { f0: 1676, keys: [[1676, [-4.12, 1.35, 1.75], [-4.15, 0.79, 1.47], 34], [1739, [-4.13, 1.25, 1.68], [-4.15, 0.79, 1.47], 30]] },
+  { f0: 1740, keys: [[1740, [-7.4, 1.5, 5.6], [-4.0, 1.0, 1.6], 44], [1825, [-7.2, 1.55, 5.6], [-3.9, 1.0, 1.6], 44]] },
+  { f0: 1826, keys: [[1826, [3.4, 1.5, -4.5], [3.45, 1.3, -6.3], 36], [1867, [3.44, 1.42, -4.75], [3.45, 1.3, -6.3], 32]] },
+  { f0: 1868, follow: tHook, keys: [
+    [1868, [1.2, 1.0, 3.3], [-0.3, 1.05, -0.4], 40], [1925, [1.15, 1.0, 2.8], [-0.3, 1.05, -0.4], 40], [1958, [1.1, 1.05, 2.75], [-0.3, 1.05, -0.4], 40], [1992, [1.05, 1.08, 2.85], [-0.3, 1.05, -0.4], 40]] },
 ];
 SH.forEach((s, i) => { s.i = i; s.f1 = i < SH.length - 1 ? SH[i + 1].f0 : 99999; });
 export const SHOTS = SH;
@@ -55,22 +77,13 @@ export function camAt(f) {
   const s = SH.findLast((q) => f >= q.f0) || SH[0], K = s.keys;
   let i = 0; while (i < K.length - 2 && f >= K[i + 1][0]) i++;
   const a = K[i], b = K[Math.min(i + 1, K.length - 1)], A = K[Math.max(0, i - 1)], B = K[Math.min(K.length - 1, i + 2)];
-  let t = b[0] === a[0] ? 0 : cl((f - a[0]) / (b[0] - a[0])); t = s5(t) * 0.6 + t * 0.4; // soft but never fully stopping
+  let t = b[0] === a[0] ? 0 : cl((f - a[0]) / (b[0] - a[0])); t = s5(t) * 0.6 + t * 0.4;
   const P = [0, 1, 2].map((q) => cr(A[1][q], a[1][q], b[1][q], B[1][q], t)), G = [0, 1, 2].map((q) => cr(A[2][q], a[2][q], b[2][q], B[2][q], t));
+  if (s.follow) { const [x, z] = s.follow.smooth(f); P[0] += x; P[2] += z; G[0] += x; G[2] += z; }
   P[0] += Math.sin(f / 37) * 0.008; P[1] += Math.sin(f / 51 + 1) * 0.006; G[0] += Math.sin(f / 43 + 2) * 0.006;
-  const fov = lerp(a[3], b[3], t);
-  return { pos: P, tgt: G, fov, roll: Math.sin(f / 70) * 0.008 + (s.roll ? s.roll(f) : 0), cut: s.i, range: a[4] };
+  return { pos: P, tgt: G, fov: lerp(a[3], b[3], t), roll: Math.sin(f / 70) * 0.008, cut: s.i, range: a[4] };
 }
 
-// ================= walking: waypoints [frame, x, z]; phase integrates distance so planted feet never slide
-const HALF = 0.19, SF = 0.6;
-function mkPath(pts) { const f0 = pts[0][0], f1 = pts[pts.length - 1][0]; const X = [], Z = [], PH = [], V = [];
-  const pos = (f) => { if (f <= pts[0][0]) return [pts[0][1], pts[0][2]]; for (let i = 0; i < pts.length - 1; i++) { const [fa, xa, za] = pts[i], [fb, xb, zb] = pts[i + 1]; if (f <= fb) { const u = s5(cl((f - fa) / (fb - fa))); return [lerp(xa, xb, u), lerp(za, zb, u)]; } } const L = pts[pts.length - 1]; return [L[1], L[2]]; };
-  let ph = 0, px = pos(f0 - 1);
-  for (let f = f0 - 1; f <= f1 + 1; f++) { const p = pos(f); const d = Math.hypot(p[0] - px[0], p[1] - px[1]); const v = d * 30; const hm = HALF * cl(v / 0.7, 0.35, 1); ph += d / (2 * hm / SF); X.push(p[0]); Z.push(p[1]); PH.push(ph); V.push(v); px = p; }
-  return (f) => { const k = cl(Math.round(f) - (f0 - 1), 0, X.length - 1), k2 = cl(k + 3, 0, X.length - 1), k0 = cl(k - 3, 0, X.length - 1);
-    return { x: X[k], z: Z[k], ph: PH[k] % 1, v: V[k], dir: [X[k2] - X[k0], Z[k2] - Z[k0]] }; }; }
-const blink = (f, s) => ((f + s * 29 + 31) % (83 + s * 7)) < 3;
 function walker(id, who, path, f, opts = {}) { const p = path(f); const moving = p.v > 0.12;
   const o = { who, expr: blink(f, opts.seed || 1) ? 'blink' : (opts.expr || 'neutral'), ...(opts.o || {}) };
   let face = opts.face; if (moving && !opts.keepFace) { const L = Math.hypot(...p.dir) || 1; face = [p.x + p.dir[0] / L, p.z + p.dir[1] / L]; }
@@ -86,17 +99,7 @@ function diners(f, C, ov = {}) { for (const [tk, list] of Object.entries(DINERS)
     const o = { who, sit: true, legsVisible: false, seat: 236, expr: blink(f, seed % 9 + 1) ? 'blink' : (o0.expr || (talk ? 'happy' : 'neutral')), look: o0.look ?? look, tilt: (o0.tilt || 0) + Math.sin(f / 33 + seed) * 0.025, bob: Math.round(Math.sin(f / 17 + seed) * 1.2), ...(o0.o || {}) };
     C[id] = { x: x + (j ? 0.25 : -0.25), z: z - 0.6, k: 0.96, face: [x + (j ? 0.25 : -0.25) + (o0.faceX ?? 0), z + 1], o, sh: 0.6 }; }); } }
 
-// ================= paths
 const T6 = TABLES.t6, R4 = TABLES.r4, H3 = TABLES.h3, R1 = TABLES.r1, R3 = TABLES.r3;
-const gHook = mkPath([[-30, -3.75, 1.65], [0, -3.35, 2.25], [56, -2.55, 3.35], [86, -2.55, 3.35], [100, -2.65, 3.2], [128, -3.62, 1.92], [400, -3.62, 1.92]]);
-const gRace = mkPath([[147, -3.62, 1.92], [175, -3.3, 1.5], [215, -2.4, -1.2], [262, -2.1, -2.6], [310, -2.1, -2.7]]);
-const tRace = mkPath([[147, 1.0, -2.0], [190, 1.3, -0.4], [240, 3.6, 0.3], [300, 4.4, -0.6], [330, 4.45, -0.55]]);
-const tSys = mkPath([[318, 4.35, -1.2], [366, 4.95, 1.78], [460, 4.95, 1.78]]);
-const gOne = mkPath([[440, -1.6, -2.5], [470, -2.02, -2.75], [520, -2.02, -2.75]]);
-const g7 = mkPath([[766, -3.62, 1.92], [848, -3.62, 1.92], [868, -3.3, 1.2], [906, -2.55, -1.1], [935, -2.55, -1.1], [964, -3.55, 1.85], [1010, -3.6, 1.9]]);
-const gYou = mkPath([[1505, -3.62, 1.92], [1518, -3.62, 1.92], [1532, -3.1, 2.9], [1540, -3.1, 2.9], [1556, -3.62, 1.92], [1630, -3.62, 1.92]]);
-const gSci = mkPath([[1740, -3.62, 1.92], [1765, -3.2, 2.85], [1778, -3.2, 2.85], [1796, -3.62, 1.92], [1830, -3.62, 1.92]]);
-const tHook = mkPath([[1840, 2.35, 1.45], [1868, 2.75, 2.25], [1925, 3.45, 3.35], [1958, 3.45, 3.35], [1972, 3.38, 3.18], [1999, 3.2, 2.85]]);
 
 export function castAt(f) {
   const C = {};
@@ -105,10 +108,9 @@ export function castAt(f) {
   if (f < 147) { diners(f, C, { t6: { all: f > 112 ? { expr: f > 120 ? 'delight' : 'curious', look: 0.6 } : { look: 0.5 } } });
     const tn = f < 82 ? 0 : f < 95 ? s5((f - 82) / 13) : 1;
     const g = walker('gina', 'gina', gHook, f, { seed: 3, expr: f < 60 ? 'neutral' : f < 82 ? 'curious' : 'determined', face: tn < 0.5 ? [-1.5, 5] : T6, keepFace: f > 82 && f < 100, turn: f >= 82 && f < 95 ? tn : null,
-      o: { L: 'basket', basketL: true, R: f >= 105 ? (f < 112 ? 'offer' : 'raise') : f > 62 && f < 82 ? 'hang' : undefined, chocR: f >= 100 ? 1 : 0, tilt: f > 60 && f < 80 ? -0.08 : 0 } });
+      o: { L: 'basket', basketL: true, R: f >= 105 ? (f < 112 ? 'offer' : 'raise') : f > 62 && f < 82 ? 'hang' : undefined, chocR: 1, tilt: f > 60 && f < 80 ? -0.08 : 0 } });
     if (f >= 82 && f < 100) { g.face = [-3.6, 1.9]; g.turn = 1 - tn; if (tn >= 1) g.turn = null; }
     add(g);
-    add({ id: 'tony', x: 2.05, z: -0.1, k: 1, face: [-3.6, 2.0], hero: true, o: { who: 'tony', expr: blink(f, 4) ? 'blink' : 'smug', L: 'hip', R: 'hang', bob: Math.round(Math.sin(f / 20) * 1.5) } });
     return C; }
   // ---------- S2 race (both servers zip around)
   if (f < 318) { diners(f, C);
@@ -126,8 +128,8 @@ export function castAt(f) {
     add(walker('gina', 'gina', gOne, f, { seed: 3, expr: 'happy', face: [H3[0], H3[1] - 0.4], o: { L: 'basket', basketL: true, R: f > 466 && f < 490 ? 'offer' : 'hang', chocR: f > 466 && f < 482 ? 1 : 0 } }));
     return C; }
   // ---------- S5 counter: he laughs
-  if (f < 607) { const laugh = f < 556; add({ id: 'tony', x: 2.25, z: -5.55, k: 1, face: [3.8, -5.4], hero: true, o: { who: 'tony', expr: laugh ? 'laugh' : 'smug', R: laugh ? 'belly' : 'point', L: laugh ? 'hip' : 'hip', tilt: laugh ? Math.sin(f / 3) * 0.07 : 0.04, bob: laugh ? Math.round(Math.abs(Math.sin(f / 3)) * -6) : 0, look: 1 } });
-    add({ id: 'gina', x: 3.85, z: -5.45, k: 1, face: [2.2, -5.6], hero: true, o: { who: 'gina', expr: blink(f, 3) ? 'blink' : 'unsure', L: 'basket', basketL: true, look: 1, bob: Math.round(Math.sin(f / 20) * 1.5) } });
+  if (f < 607) { const laugh = f < 556; add({ id: 'tony', x: 2.65, z: -5.5, k: 1, face: [3.8, -5.4], hero: true, o: { who: 'tony', expr: laugh ? 'laugh' : 'smug', R: laugh ? 'belly' : 'point', L: laugh ? 'hip' : 'hip', tilt: laugh ? Math.sin(f / 3) * 0.07 : 0.04, bob: laugh ? Math.round(Math.abs(Math.sin(f / 3)) * -6) : 0, look: 1 } });
+    add({ id: 'gina', x: 3.6, z: -5.45, k: 1, face: [2.2, -5.6], hero: true, o: { who: 'gina', expr: blink(f, 3) ? 'blink' : 'unsure', L: 'basket', basketL: true, look: 1, bob: Math.round(Math.sin(f / 20) * 1.5) } });
     return C; }
   // ---------- S6 week montage: the two of them zip past in time-lapse
   if (f < 766) { const q = (f - 607) % 40; if (f < 715) { const u = q / 40; add({ id: 'gina', x: lerp(5.6, 0.6, u), z: -5.0, k: 1, face: [0, -5.0], hero: true, o: { who: 'gina', expr: 'determined', legs: 'walk2', ph: (u * 6) % 1, halfM: 0.2, Af: 'swing', Ab: 'swing', armA: Math.sin(u * 12 * Math.PI) * 0.9, liftPx: 30 } }); }
@@ -139,14 +141,14 @@ export function castAt(f) {
       o: { L: 'basket', basketL: true, R: (f > 814 && f < 846) || f > 965 ? 'offer' : f > 940 && f < 966 ? 'raise' : undefined, chocR: (f > 814 && f < 832) || f > 940 && f < 985 ? 1 : 0 } });
     if (f >= 920 && f < 935) { g.face = [-3.6, 1.9]; g.turn = 1 - tn; }
     add(g);
-    add({ id: 'tony', x: 1.4, z: -0.6, k: 1, face: [-3, 0], hero: true, o: { who: 'tony', expr: f > 960 ? 'unsure' : 'smug', L: 'hip', R: 'hang', look: 1 } });
+    add({ id: 'tony', x: -0.4, z: -5.2, k: 1, face: [-3, 0], hero: true, o: { who: 'tony', expr: f > 960 ? 'unsure' : 'smug', L: 'hip', R: 'hang', look: 1 } });
     return C; }
   // ---------- S8 same chocolates / food / tables
   if (f < 1111) { diners(f, C, { h3: { all: { expr: 'happy' } }, r1: { all: { expr: 'neutral' } } }); return C; }
   // ---------- S9 Friday + end of month
   if (f < 1258) { const late = f > 1175;
-    add({ id: 'gina', x: 4.45, z: -5.5, k: 1, face: [3.7, -6.3], hero: true, o: { who: 'gina', expr: blink(f, 3) ? 'blink' : (late ? 'happy' : 'delight'), L: 'basket', basketL: true, R: late ? 'hip' : 'up', look: -0.6, bob: Math.round(Math.sin(f / 6) * 2) } });
-    add({ id: 'tony', x: 1.7, z: -5.45, k: 1, face: [2.5, -6.3], hero: true, o: { who: 'tony', expr: blink(f, 4) ? 'blink' : 'sad', L: 'hang', R: 'hang', tilt: -0.08, look: 0.5 } });
+    add({ id: 'gina', x: 3.85, z: -5.5, k: 1, face: [3.45, -6.3], hero: true, o: { who: 'gina', expr: blink(f, 3) ? 'blink' : (late ? 'happy' : 'delight'), L: 'basket', basketL: true, R: late ? 'hip' : 'up', look: -0.6, bob: Math.round(Math.sin(f / 6) * 2) } });
+    add({ id: 'tony', x: 2.35, z: -5.45, k: 1, face: [2.85, -6.3], hero: true, o: { who: 'tony', expr: blink(f, 4) ? 'blink' : 'sad', L: 'hang', R: 'hang', tilt: -0.08, look: 0.5 } });
     return C; }
   // ---------- S10 more chocolate
   if (f < 1373) { const bored = f > 1300; diners(f, C, { r1: { all: { expr: f > 1345 ? 'bored' : bored ? 'unsure' : 'neutral', look: 0.6 } } });
@@ -160,9 +162,9 @@ export function castAt(f) {
   if (f < 1740) { diners(f, C, { t6: { 0: { expr: f < 1668 ? 'unsure' : 'determined', look: 0.3, o: { R: 'pen', wj: Math.round(Math.sin(f) * 6) } }, 1: { expr: 'happy', look: -0.8 } } }); return C; }
   // ---------- S13 scientists
   if (f < 1868) { diners(f, C, { t6: { all: { expr: f > 1790 ? 'delight' : 'happy' } } });
-    add({ id: 'doc', x: -7.2, z: 3.95, k: 1, face: [-4, 1.5], hero: true, o: { who: 'doc', sit: true, legsVisible: false, seat: 236, expr: blink(f, 6) ? 'blink' : 'curious', L: 'clip', R: 'writeF', clipboard: true, pencil: true, wj: Math.round(Math.sin(f / 2) * 8), look: 1 } });
+    add({ id: 'doc', x: -6.6, z: 4.2, k: 1, face: [-4, 1.5], hero: true, o: { who: 'doc', expr: blink(f, 6) ? 'blink' : 'curious', L: 'clip', R: 'writeF', clipboard: true, pencil: true, wj: Math.round(Math.sin(f / 2) * 8), look: 1 } });
     if (f < 1820) add(walker('gina', 'gina', gSci, f, { seed: 3, expr: 'happy', face: T6, o: { L: 'basket', basketL: true, R: f > 1792 ? 'offer' : undefined, chocR: f > 1785 && f < 1805 ? 1 : 0 } }));
-    else add({ id: 'gina', x: 4.45, z: -5.6, k: 1, face: [3.7, -6.3], hero: true, o: { who: 'gina', expr: blink(f, 3) ? 'blink' : 'delight', L: 'basket', basketL: true, R: 'hip', look: -0.7 } });
+    else add({ id: 'gina', x: 3.88, z: -5.55, k: 1, face: [3.45, -6.3], hero: true, o: { who: 'gina', expr: blink(f, 3) ? 'blink' : 'delight', L: 'basket', basketL: true, R: 'hip', look: -0.7 } });
     return C; }
   // ---------- S14 his last night (mirror of the hook)
   diners(f, C, { r3: { all: f > 1966 ? { expr: 'curious', look: -0.4 } : { look: -0.3 } } });

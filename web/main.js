@@ -34,7 +34,7 @@ const composer = new EffectComposer(R, { frameBufferType: THREE.HalfFloatType })
 composer.addPass(new RenderPass(S, cam));
 let ao = null; if (!OFF.includes('ao')) { ao = new N8AOPostPass(S, cam, W, H); Object.assign(ao.configuration, { aoRadius: 0.6, distanceFalloff: 0.5, intensity: 2.4, aoSamples: 16, denoiseSamples: 8, halfRes: true, color: new THREE.Color(0x24100a) }); ao.setQualityMode('Medium'); composer.addPass(ao); }
 let dof = null; if (!OFF.includes('dof')) { dof = new DepthOfFieldEffect(cam, { focusDistance: 0, focalLength: 0.05, bokehScale: 4.0 * SC, height: Math.round(960 * SC) }); composer.addPass(new EffectPass(cam, dof)); }
-const bloom = new BloomEffect({ intensity: 1.25, luminanceThreshold: 0.86, luminanceSmoothing: 0.22, mipmapBlur: true, radius: 0.78 });
+const bloom = new BloomEffect({ intensity: 1.25, luminanceThreshold: 0.93, luminanceSmoothing: 0.22, mipmapBlur: true, radius: 0.78 });
 const hs = new HueSaturationEffect({ saturation: 0.16 }), bc = new BrightnessContrastEffect({ brightness: 0.03, contrast: 0.14 });
 composer.addPass(new EffectPass(cam, bloom, hs, bc, new VignetteEffect({ offset: 0.34, darkness: 0.48 })));
 composer.addPass(new EffectPass(cam, new SMAAEffect()));

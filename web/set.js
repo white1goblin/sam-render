@@ -10,9 +10,9 @@ async function pbrSet(id) { const [map, normalMap, roughnessMap] = await Promise
 
 export const TABLES = {
   t6: [-4.2, 1.2], h2: [-6.3, -3.2], h3: [-2.6, -3.4], h4: [-6.8, 3.6], m1: [-1.2, 3.9],
-  r1: [2.4, -2.9], r2: [5.7, -2.7], r3: [1.9, 0.9], r4: [5.6, 1.2], r5: [2.6, 4.0], r6: [6.6, 4.2],
+  r1: [2.4, -2.9], r2: [5.7, -2.7], r3: [1.9, 0.9], r4: [5.6, 1.2], r5: [1.0, 4.4], r6: [6.6, 4.2],
 };
-export const JAR = { his: [2.55, -6.3], his2: [2.05, -6.3], hers: [3.75, -6.3], top: 1.08 };
+export const JAR = { his: [2.85, -6.3], his2: [2.35, -6.3], hers: [3.45, -6.3], top: 1.08 };
 
 export async function buildSet(S) {
   pseed(4242);
@@ -61,10 +61,10 @@ export async function buildSet(S) {
   // ---------- service counter + jars + calendar + clock
   const cWood = M({ map: rep(tableD, 3, 1), color: '#b86a38', roughness: 0.45 });
   box(5.4, 1.0, 0.75, pbr('castle_brick_07', 3, 0.6, { color: new THREE.Color('#e8b8a0') }), 3.5, 0.5, -6.45);
-  rbox(5.6, 0.08, 0.9, 0.02, M({ color: '#e8e2d6', roughness: 0.25, metalness: 0.1 }), 3.5, 1.04, -6.42); // marble-ish top
+  rbox(5.6, 0.08, 0.9, 0.02, M({ map: rep(tableD, 3, 0.5), color: '#8a4a26', roughness: 0.35 }), 3.5, 1.04, -6.42); // polished wood top
   R.counterTop = 1.08;
-  const glassM = new THREE.MeshStandardMaterial({ color: '#d8f0ff', transparent: true, opacity: 0.28, roughness: 0.05, metalness: 0.1, envMapIntensity: 2.0, depthWrite: false, side: THREE.DoubleSide });
-  const rimM = new THREE.MeshStandardMaterial({ color: '#e8f8ff', transparent: true, opacity: 0.6, roughness: 0.05, envMapIntensity: 2.4 });
+  const glassM = new THREE.MeshStandardMaterial({ color: '#9ab8c4', transparent: true, opacity: 0.2, roughness: 0.08, metalness: 0.0, envMapIntensity: 0.9, depthWrite: false, side: THREE.DoubleSide });
+  const rimM = new THREE.MeshStandardMaterial({ color: '#b8d0d8', transparent: true, opacity: 0.55, roughness: 0.1, envMapIntensity: 1.0 });
   const billT = tex(256, 128, (g, w, h) => { g.fillStyle = '#8fbf7a'; g.fillRect(0, 0, w, h); g.strokeStyle = '#3a6a30'; g.lineWidth = 8; g.strokeRect(8, 8, w - 16, h - 16); g.fillStyle = '#3a6a30'; g.beginPath(); g.ellipse(w / 2, h / 2, 34, 40, 0, 0, 7); g.fill(); g.fillStyle = '#cfe8bc'; g.font = '900 56px Arial'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('$', w / 2, h / 2 + 3); g.fillStyle = '#3a6a30'; g.font = '900 30px Arial'; g.fillText('5', 30, 32); g.fillText('5', w - 30, h - 30); noiseLayer(g, w, h, 6, 0.18); });
   const stackT = tex(128, 256, (g, w, h) => { for (let y = 0; y < h; y += 6) { g.fillStyle = ['#7fb06a', '#9cc888', '#6a9a58', '#b8d8a0'][Math.floor(prand() * 4)]; g.fillRect(0, y, w, 6); g.fillStyle = 'rgba(30,60,20,0.35)'; g.fillRect(0, y + 5, w, 1); } }, 3, 1);
   const billM = new THREE.MeshStandardMaterial({ map: billT, roughness: 0.8, side: THREE.DoubleSide });
@@ -214,7 +214,7 @@ export async function buildSet(S) {
     if (p > 0.85) { g.strokeStyle = '#1e3aa0'; g.lineWidth = 7; g.beginPath(); g.ellipse(270, 512, 110, 60, -0.1, 0, Math.PI * 2 * Math.min(1, (p - 0.85) / 0.15)); g.stroke(); }
     slipT.needsUpdate = true; };
   R.setSlip(0);
-  R.slip = new THREE.Group(); S.add(R.slip); box(0.26, 0.012, 0.36, M({ color: '#1e1a20', roughness: 0.5 }), 0, 0, 0, R.slip); const sl = plane(0.2, 0.3, M({ map: slipT, roughness: 0.9 }), 0, 0.008, 0, 0, R.slip); sl.rotation.x = -Math.PI / 2;
+  R.slip = new THREE.Group(); S.add(R.slip); box(0.26, 0.012, 0.36, M({ color: '#1e1a20', roughness: 0.5 }), 0, 0, 0, R.slip); const sl = plane(0.2, 0.3, M({ map: slipT, roughness: 0.95, color: '#c8c0b4' }), 0, 0.008, 0, 0, R.slip); sl.rotation.x = -Math.PI / 2;
   R.slip.position.set(-4.2 + 0.05, 0.79, 1.2 + 0.28); R.slip.rotation.y = 0.12; R.slip.visible = false;
   // a lab notebook observer's corner table (scientists line)
   return R;
