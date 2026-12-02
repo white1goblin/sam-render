@@ -34,8 +34,5 @@ export function castAt(f) {
   const C = {};
   const x = wx(f);
   C.alan = { x, z: WALK.z, k: 1.0, face: [x + 5, WALK.z], o: { who: 'alan', expr: blink(f, 2) ? 'blink' : (f > 70 && f < 112 ? 'curious' : 'neutral'), look: 0.6, ...gait(f, WALK.v, T) } };
-  // a second walker going the other way in the background, for life
-  const x2 = 4.2 - 0.95 * f / 30;
-  C.carl = { x: x2, z: 1.15, k: 0.97, face: [x2 - 5, 1.15], o: { who: 'carl', expr: blink(f, 9) ? 'blink' : 'bored', ...gait(f, 0.95, 32, 11) } };
   return C;
 }

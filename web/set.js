@@ -157,7 +157,7 @@ export async function buildSet(S) {
   const bench = (x, z, ry) => { const G = new THREE.Group(); G.position.set(x, 0, z); G.rotation.y = ry; S.add(G);
     for (let i = 0; i < 4; i++) rbox(1.6, 0.04, 0.09, 0.012, slatM, 0, 0.45, -0.15 + i * 0.1, G); for (let i = 0; i < 3; i++) { const b = rbox(1.6, 0.09, 0.03, 0.01, slatM, 0, 0.6 + i * 0.12, -0.24, G); b.rotation.x = -0.12; }
     for (const s of [-0.7, 0.7]) { box(0.05, 0.45, 0.4, ironM, s, 0.22, 0, G); box(0.05, 0.42, 0.05, ironM, s, 0.66, -0.26, G); } return G; };
-  bench(-2.6, -1.9, 0); bench(4.4, 1.95, Math.PI); bench(-8.4, 1.95, Math.PI);
+  bench(-5.8, -1.9, 0); bench(4.4, 1.95, Math.PI); bench(-8.4, 1.95, Math.PI);
   cyl(0.24, 0.21, 0.8, M({ color: '#2f5a3a', roughness: 0.4, metalness: 0.4 }), -3.0, 0.4, -1.85, 20); cyl(0.26, 0.26, 0.06, ironM, -3.0, 0.82, -1.85, 20);
   const sp = new THREE.Group(); sp.position.set(4.6, 0, -1.9); S.add(sp); cyl(0.04, 0.05, 2.5, ironM, 0, 1.25, 0, 8, sp);
   const arrow = (txt, y, dir, col) => { const t = tex(512, 112, (g) => { g.fillStyle = col; g.beginPath(); if (dir > 0) { g.moveTo(0, 8); g.lineTo(440, 8); g.lineTo(508, 56); g.lineTo(440, 104); g.lineTo(0, 104); } else { g.moveTo(512, 8); g.lineTo(72, 8); g.lineTo(4, 56); g.lineTo(72, 104); g.lineTo(512, 104); } g.closePath(); g.fill(); g.strokeStyle = '#f6eedc'; g.lineWidth = 6; g.stroke(); g.fillStyle = '#f6eedc'; g.font = '900 54px MB, Arial'; g.textAlign = 'center'; g.fillText(txt, 256 + dir * -14, 76); noiseLayer(g, 512, 112, 16, 0.1); });

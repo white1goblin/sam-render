@@ -122,7 +122,7 @@ export function person(g, cx, gy, o = {}) {
   const sx0 = (s) => bx + s * (bodyW * 0.8 - 6), sy = by + 46, wj = o.wj || 0;
   const armPts = (s, kind) => { const sx = sx0(s);
     switch (kind) {
-      case 'swing': { const a = (o.armA || 0) * (s < 0 ? 1 : -1), d = f >= 0 ? 1 : -1; return [[sx, sy], [sx + s * 14 + d * a * 26, sy + 66], [sx + s * 10 + d * a * 62, sy + 128 - Math.abs(a) * 12]]; }
+      case 'swing': { const a = (o.armA || 0) * (s < 0 ? 1 : -1), d = f >= 0 ? 1 : -1; return [[sx, sy], [sx + s * 12 + d * a * 38, sy + 64 - Math.abs(a) * 4], [sx + s * 8 + d * a * 92, sy + 124 - Math.abs(a) * 22]]; }
       case 'hip': return [[sx, sy], [sx + s * 58, sy + 46], [sx + s * 8, sy + 92]];
       case 'up': return [[sx, sy], [sx + s * 74, sy - 40], [sx + s * 96, sy - 120]];
       case 'lift': return [[sx, sy], [sx + s * 40, sy - 70 - (o.reach || 0) * 0.5], [sx + s * 30, sy - 170 - (o.reach || 0)]];
