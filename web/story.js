@@ -22,7 +22,7 @@ const blink = (f, s) => ((f + s * 29 + 31) % (83 + s * 7)) < 3;
 const gHook = mkPath([[-30, -3.75, 1.65], [0, -3.45, 2.05], [56, -3.0, 2.9], [86, -3.0, 2.9], [100, -3.08, 2.75], [128, -3.62, 1.92], [400, -3.62, 1.92]]);
 const gRace = mkPath([[147, -3.62, 1.92], [175, -3.3, 1.5], [215, -2.4, -1.2], [262, -2.1, -2.6], [310, -2.1, -2.7]]);
 const tRace = mkPath([[147, 1.0, -2.0], [190, 1.3, -0.4], [240, 2.9, 0.2], [300, 4.4, -0.6], [330, 4.45, -0.55]]);
-const tSys = mkPath([[318, 4.35, -1.2], [366, 4.95, 1.78], [460, 4.95, 1.78]]);
+const tSys = mkPath([[318, 4.2, -1.1], [366, 4.72, 2.2], [460, 4.72, 2.2]]);
 const gOne = mkPath([[440, -1.6, -2.5], [470, -2.02, -2.75], [520, -2.02, -2.75]]);
 const g7 = mkPath([[766, -3.62, 1.92], [848, -3.62, 1.92], [868, -3.3, 1.2], [906, -2.55, -1.1], [935, -2.55, -1.1], [964, -3.55, 1.85], [1010, -3.6, 1.9]]);
 const gYou = mkPath([[1505, -3.62, 1.92], [1518, -3.62, 1.92], [1532, -3.0, 2.6], [1540, -3.0, 2.6], [1556, -3.62, 1.92], [1630, -3.62, 1.92]]);
@@ -152,7 +152,7 @@ export function castAt(f) {
     return C; }
   // ---------- S10 more chocolate
   if (f < 1373) { const bored = f > 1300; diners(f, C, { r1: { all: { expr: f > 1345 ? 'bored' : bored ? 'unsure' : 'neutral', look: 0.6 } } });
-    add({ id: 'tony', x: 3.0, z: -2.35, k: 1, face: [R1[0], R1[1] - 0.5], hero: true, o: { who: 'tony', expr: f > 1345 ? 'sad' : 'determined', R: f > 1294 && f < 1318 ? 'drop' : f > 1318 && f < 1345 ? 'offer' : 'hang', chocR: f > 1294 && f < 1310 ? 3 : 0, fancyR: f > 1318 && f < 1345, L: f > 1345 ? 'hang' : 'hip', tilt: f > 1345 ? -0.1 : 0, bob: f > 1345 ? 6 : 0 } });
+    add({ id: 'tony', x: 3.22, z: -2.05, k: 1, face: [R1[0], R1[1] - 0.5], hero: true, o: { who: 'tony', expr: f > 1345 ? 'sad' : 'determined', R: f > 1294 && f < 1318 ? 'drop' : f > 1318 && f < 1345 ? 'offer' : 'hang', chocR: f > 1294 && f < 1310 ? 3 : 0, fancyR: f > 1318 && f < 1345, L: f > 1345 ? 'hang' : 'hip', tilt: f > 1345 ? -0.1 : 0, bob: f > 1345 ? 6 : 0 } });
     return C; }
   // ---------- S11 You see
   if (f < 1626) { const heart = f > 1561; diners(f, C, { t6: { all: { expr: heart ? 'delight' : f > 1545 ? 'happy' : 'neutral', o: heart ? { R: 'heart' } : {} } }, r1: { all: { expr: 'bored' } }, r2: { all: { expr: 'bored' } }, r3: { all: { expr: 'bored' } }, r4: { all: { expr: 'bored' } }, r5: { all: { expr: 'bored' } }, r6: { all: { expr: 'bored' } } });

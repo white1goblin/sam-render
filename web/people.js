@@ -161,8 +161,8 @@ export function person(g, cx, gy, o = {}) {
       case 'tap': return [[sx, sy], [sx + s * 40, sy + 40], [bx + s * 10 + f * 10, sy + 64]];
       case 'wave2': return [[sx, sy], [sx + s * 66, sy - 30], [sx + s * 74 + wj, sy - 120]];
       case 'offer': return [[sx, sy], [sx + s * 44, sy + 62], [sx + s * 112, sy + 48]];
-      case 'raise': return [[sx, sy], [sx + s * 64, sy + 26], [sx + s * 78, sy - 66]];
-      case 'two': return [[sx, sy], [sx + s * 64, sy + 10], [sx + s * 84, sy - 96]];
+      case 'raise': return [[sx, sy], [sx + s * 72, sy + 20], [sx + s * 118, sy - 46]];
+      case 'two': return [[sx, sy], [sx + s * 80, sy - 6], [sx + s * 150, sy - 72]];
       case 'basket': return [[sx, sy], [sx + s * 26, sy + 70], [sx + s * 52, sy + 118]];
       case 'heart': return [[sx, sy], [sx + s * 34, sy + 70], [bx + s * 18, sy + 44]];
       case 'drop': return [[sx, sy], [sx + s * 54, sy + 54], [sx + s * 104, sy + 112]];
