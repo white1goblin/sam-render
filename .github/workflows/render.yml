@@ -21,8 +21,7 @@ jobs:
           python3 - <<'P'
           import os
           fr=[int(x) for x in open('missing.txt').read().split()]
-          N=20; i=int(os.environ['S']); n=len(fr); a=i*n//N; b=(i+1)*n//N
-          L=fr[a:b]; rs=[]
+          N=20; i=int(os.environ['S']); L=[f for k,f in enumerate(fr) if (k//8)%N==i]; rs=[]
           if L:
             s=e=L[0]
             for f in L[1:]:

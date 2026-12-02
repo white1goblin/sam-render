@@ -1,3 +1,4 @@
+import { chocolate, basket, checkFolder, clipboard, pencil, pen, giftBox } from './props.js';
 // Original cast for "The Smoke Room". Rick-family proportions (big white round head, small egg body, black stick limbs),
 // own identity per character. person(g, cx, gy, o) draws on a 2D canvas with the soles at gy.
 const OL = '#241726', INK = '#241726';
@@ -380,22 +381,22 @@ export function person(g, cx, gy, o = {}) {
     for (let i = 1; i < 3; i++) path(g, [[-mw / 2 + i * mw / 3, -mh / 2 + (i % 2) * 6], [-mw / 2 + i * mw / 3, mh / 2 + (i % 2) * 6]], 2.5, 'rgba(60,40,20,0.45)');
     P(g); g.moveTo(-mw / 2, -mh / 2); g.lineTo(-mw / 6, -mh / 2 + 6); g.lineTo(mw / 6, -mh / 2); g.lineTo(mw / 2, -mh / 2 + 6); g.lineTo(mw / 2, mh / 2 + 6); g.lineTo(mw / 6, mh / 2); g.lineTo(-mw / 6, mh / 2 + 6); g.lineTo(-mw / 2, mh / 2); g.closePath(); g.lineWidth = 4.5; g.strokeStyle = OL; g.stroke(); g.restore();
     for (const s of [-1, 1]) if (kinds[s] === 'mapL' || kinds[s] === 'mapR') { const h = hands[s < 0 ? 'L' : 'R']; ell(g, h[0], h[1], 13, 13, INK); } }
-  if (o.pencil && hands.R) { const h = hands.R; path(g, [[h[0] - 6, h[1] + 4], [h[0] + 30, h[1] - 34]], 9, OL); path(g, [[h[0] - 4, h[1] + 2], [h[0] + 28, h[1] - 32]], 5, '#f2b632'); }
-  if (o.clipboard && hands.L) { const h = hands.L; g.save(); g.translate(h[0] + 30, h[1] - 40); g.rotate(-0.12); g.fillStyle = '#9b6a3c'; g.fillRect(-46, -60, 92, 124); g.lineWidth = 4; g.strokeStyle = OL; g.strokeRect(-46, -60, 92, 124); g.fillStyle = '#fbfaf2'; g.fillRect(-38, -46, 76, 104); g.fillStyle = '#888'; g.fillRect(-16, -66, 32, 12); for (let i = 0; i < 6; i++) { g.fillStyle = '#9aa'; g.fillRect(-30, -34 + i * 14, 50 - (i * 13 % 24), 4); } g.restore(); }
-  const choc = (x, y, rot = 0, sc = 1) => { g.save(); g.translate(x, y); g.rotate(rot); g.scale(sc, sc); rr(g, -19, -12, 38, 24, 6); const gg = g.createLinearGradient(0, -12, 0, 12); gg.addColorStop(0, '#fff2a8'); gg.addColorStop(0.45, '#e8b830'); gg.addColorStop(1, '#a8741a'); g.fillStyle = gg; g.fill(); g.lineWidth = 3.5; g.strokeStyle = OL; g.stroke();
-    g.fillStyle = C.chocBand || '#6a2a1a'; g.fillRect(-8, -11, 16, 22); g.strokeStyle = OL; g.lineWidth = 2; g.strokeRect(-8, -11, 16, 22); path(g, [[-14, -6], [-4, -8]], 3, 'rgba(255,255,255,0.8)'); g.restore(); };
+  if (o.pencil && hands.R) { const h = hands.R; pencil(g, [h[0] - 8, h[1] + 8], [h[0] + 32, h[1] - 38]); }
+  if (o.clipboard && hands.L) { const h = hands.L; clipboard(g, h[0] + 30, h[1] - 40, -0.12); }
+  const choc = (x, y, rot = 0, sc = 1) => chocolate(g, x, y, rot, sc, C.chocBand || '#6a2a1a', Math.round(x * 7 + y * 3));
+
   for (const sd of ['L', 'R']) { const h = hands[sd]; if (!h) continue; const n = o['choc' + sd] || 0, up = (kinds[sd === 'L' ? -1 : 1] === 'raise' || kinds[sd === 'L' ? -1 : 1] === 'two') ? -1 : 1;
     for (let i = 0; i < n; i++) choc(h[0] + (i - (n - 1) / 2) * 26, h[1] - 16 * up - (i % 2) * 6, (i - (n - 1) / 2) * 0.25, o.chocK || 1);
     if (n) ell(g, h[0], h[1], HAND, HAND, INK);
-    if (o['fancy' + sd]) { g.save(); g.translate(h[0], h[1] - 30); rr(g, -46, -30, 92, 52, 8); const bg = g.createLinearGradient(0, -30, 0, 22); bg.addColorStop(0, '#d8344a'); bg.addColorStop(1, '#8a1426'); g.fillStyle = bg; g.fill(); g.lineWidth = 4; g.strokeStyle = OL; g.stroke(); g.fillStyle = '#f2c84a'; g.fillRect(-6, -30, 12, 52); g.fillRect(-46, -8, 92, 10); g.strokeRect(-6, -30, 12, 52);
-      for (const sg of [-1, 1]) { P(g); g.moveTo(0, -30); g.quadraticCurveTo(sg * 30, -62, sg * 8, -36); g.closePath(); g.fillStyle = '#f2c84a'; g.fill(); g.lineWidth = 3; g.stroke(); } g.restore(); ell(g, h[0], h[1], HAND, HAND, INK); }
-    if (o['basket' + sd]) { const bw = 96, bh = 52, x = h[0], y = h[1] + 30; g.save(); g.translate(x, y);
-      P(g); g.moveTo(-bw / 2 + 8, 0); g.quadraticCurveTo(0, -bh * 1.6, bw / 2 - 8, 0); g.lineWidth = 7; g.strokeStyle = OL; g.stroke(); g.lineWidth = 3.5; g.strokeStyle = '#d8a050'; g.stroke();
-      const nC = o.basketN ?? 6; for (let i = 0; i < nC; i++) choc(-30 + (i % 4) * 20, -6 - Math.floor(i / 4) * 10, ((i * 37) % 10 - 5) * 0.08, 0.7);
-      P(g); g.moveTo(-bw / 2, 0); g.lineTo(bw / 2, 0); g.lineTo(bw / 2 - 12, bh); g.lineTo(-bw / 2 + 12, bh); g.closePath(); g.fillStyle = '#c88a3a'; g.fill(); g.save(); g.clip(); for (let yy = 6; yy < bh; yy += 10) path(g, [[-bw / 2, yy], [bw / 2, yy]], 3, 'rgba(90,50,10,0.5)'); for (let xx = -bw / 2; xx < bw / 2; xx += 12) path(g, [[xx, 0], [xx + 3, bh]], 2.5, 'rgba(255,220,150,0.35)'); g.restore();
-      g.lineWidth = 4.5; g.strokeStyle = OL; g.stroke(); g.restore(); ell(g, h[0], h[1], HAND, HAND, INK); }
-    if (o['check' + sd]) { g.save(); g.translate(h[0] + (sd === 'R' ? 10 : -10), h[1] + 20); g.rotate(sd === 'R' ? 0.18 : -0.18); rr(g, -24, -40, 48, 80, 5); g.fillStyle = '#1e1a20'; g.fill(); g.lineWidth = 3; g.strokeStyle = OL; g.stroke(); g.fillStyle = '#fbf6e8'; g.fillRect(-18, -46, 36, 12); g.restore(); ell(g, h[0], h[1], HAND, HAND, INK); }
+    if (o['fancy' + sd]) { giftBox(g, h[0], h[1] - 30); ell(g, h[0], h[1], HAND, HAND, INK); }
+
+    if (o['basket' + sd]) { basket(g, h[0], h[1] + 30, o.basketN ?? 6, C.chocBand || '#6a2a1a'); ell(g, h[0], h[1], HAND, HAND, INK); }
+
+
+
+
+    if (o['check' + sd]) { checkFolder(g, h[0] + (sd === 'R' ? 10 : -10), h[1] + 20, sd === 'R' ? 0.18 : -0.18); ell(g, h[0], h[1], HAND, HAND, INK); }
     if (kinds[sd === 'L' ? -1 : 1] === 'two') { const [x, y] = h; for (const dx of [-11, 11]) { path(g, [[x + dx * 0.3, y - 6], [x + dx * 1.5, y - 46]], 10, INK); ell(g, x + dx * 1.5, y - 46, 6, 6, INK); } ell(g, x, y, HAND + 3, HAND + 2, INK); }
-    if (kinds[sd === 'L' ? -1 : 1] === 'pen') { path(g, [[h[0] - 4, h[1] + 4], [h[0] + 26, h[1] - 30]], 8, OL); path(g, [[h[0] - 2, h[1] + 2], [h[0] + 24, h[1] - 28]], 4, '#2a2a2a'); } }
+    if (kinds[sd === 'L' ? -1 : 1] === 'pen') pen(g, [h[0] - 6, h[1] + 8], [h[0] + 28, h[1] - 32]); }
   return hands;
 }
