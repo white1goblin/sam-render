@@ -121,7 +121,7 @@ export function castAt(f) {
   // ---------- S3 his system
   if (f < 457) { diners(f, C, { r4: { all: { expr: f > 400 ? 'neutral' : undefined, look: -0.4 } } });
     const t = walker('tony', 'tony', tSys, f, { seed: 4, expr: f > 440 ? 'smug' : 'determined', face: [R4[0], R4[1] - 0.5],
-      o: f < 370 ? { R: 'offer', checkR: true } : f < 400 ? { R: 'drop', checkR: f < 388, L: 'offer', chocL: 2 } : f < 438 ? { R: 'drop', chocR: 2, L: 'hip' } : { R: 'two', L: 'hip', tilt: 0.06 } });
+      o: f < 370 ? { R: 'offer', checkR: true } : f < 400 ? { R: 'drop', checkR: f < 388, L: 'offer', chocL: 2 } : f < 438 ? { R: 'drop', chocR: 2, L: 'hip' } : { R: 'raise', chocR: 2, L: 'hip', tilt: 0.06 } });
     if (f >= 440) t.face = [4.3, 3.2];
     add(t); return C; }
   // ---------- S4 she gives one
@@ -153,7 +153,7 @@ export function castAt(f) {
     return C; }
   // ---------- S10 more chocolate
   if (f < 1373) { const bored = f > 1300; diners(f, C, { r1: { all: { expr: f > 1345 ? 'bored' : bored ? 'unsure' : 'neutral', look: 0.6 } } });
-    add({ id: 'tony', x: 3.22, z: -2.05, k: 1, face: [R1[0], R1[1] - 0.5], hero: true, o: { who: 'tony', expr: f > 1345 ? 'sad' : 'determined', R: f > 1294 && f < 1318 ? 'drop' : f > 1318 && f < 1345 ? 'offer' : 'hang', chocR: f > 1294 && f < 1310 ? 3 : 0, fancyR: f > 1318 && f < 1345, L: f > 1345 ? 'hang' : 'hip', tilt: f > 1345 ? -0.1 : 0, bob: f > 1345 ? 6 : 0 } });
+    add({ id: 'tony', x: 1.55, z: -2.15, k: 1, face: [R1[0], R1[1] - 0.5], hero: true, o: { who: 'tony', expr: f > 1345 ? 'sad' : 'determined', R: f > 1294 && f < 1318 ? 'drop' : f > 1318 && f < 1345 ? 'offer' : 'hang', chocR: f > 1294 && f < 1310 ? 3 : 0, fancyR: f > 1318 && f < 1345, L: f > 1345 ? 'hang' : 'hip', tilt: f > 1345 ? -0.1 : 0, bob: f > 1345 ? 6 : 0 } });
     return C; }
   // ---------- S11 You see
   if (f < 1626) { const heart = f > 1561; diners(f, C, { t6: { all: { expr: heart ? 'delight' : f > 1545 ? 'happy' : 'neutral', o: heart ? { R: 'heart' } : {} } }, r1: { all: { expr: 'bored' } }, r2: { all: { expr: 'bored' } }, r3: { all: { expr: 'bored' } }, r4: { all: { expr: 'bored' } }, r5: { all: { expr: 'bored' } }, r6: { all: { expr: 'bored' } } });
@@ -163,7 +163,7 @@ export function castAt(f) {
   if (f < 1740) { diners(f, C, { t6: { 0: { expr: f < 1668 ? 'unsure' : 'determined', look: 0.3, o: { R: 'pen', wj: Math.round(Math.sin(f) * 6) } }, 1: { expr: 'happy', look: -0.8 } } }); return C; }
   // ---------- S13 scientists
   if (f < 1868) { diners(f, C, { t6: { all: { expr: f > 1790 ? 'delight' : 'happy' } } });
-    add({ id: 'doc', x: -6.3, z: 3.1, k: 1, face: [-4, 1.5], hero: true, o: { who: 'doc', expr: blink(f, 6) ? 'blink' : 'curious', L: 'clip', R: 'writeF', clipboard: true, pencil: true, wj: Math.round(Math.sin(f / 2) * 8), look: 1 } });
+    add({ id: 'doc', x: -6.2, z: 4.05, k: 1, face: [-4, 1.5], hero: true, o: { who: 'doc', expr: blink(f, 6) ? 'blink' : 'curious', L: 'clip', R: 'writeF', clipboard: true, pencil: true, wj: Math.round(Math.sin(f / 2) * 8), look: 1 } });
     if (f < 1820) add(walker('gina', 'gina', gSci, f, { seed: 3, expr: 'happy', face: T6, o: { L: 'basket', basketL: true, R: f > 1792 ? 'offer' : undefined, chocR: f > 1785 && f < 1805 ? 1 : 0 } }));
     else add({ id: 'gina', x: 3.88, z: -5.55, k: 1, face: [3.45, -6.3], hero: true, o: { who: 'gina', expr: blink(f, 3) ? 'blink' : 'delight', L: 'basket', basketL: true, R: 'hip', look: -0.7 } });
     return C; }
