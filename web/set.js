@@ -100,7 +100,7 @@ export async function buildSet(S) {
     if (ring) { g.strokeStyle = '#2f8a5a'; g.lineWidth = 16; g.beginPath(); g.ellipse(256, 400, 220, 130, -0.05, 0, 7); g.stroke(); } _ct.needsUpdate = true; };
   R.setDay('MON');
   const cal = plane(0.62, 0.78, M({ map: calT, roughness: 0.9, color: '#b8b0a6' }), 3.15, 2.25, -6.98); cal.castShadow = false;
-  R.calPage = plane(0.62, 0.78, M({ map: calPT, roughness: 0.9, color: '#b8b0a6', side: THREE.DoubleSide }), 3.15, 2.25, -6.975); R.calPage.visible = false;
+  R.calPage = plane(0.62, 0.78, M({ map: calPT, roughness: 0.9, color: '#b8b0a6' }), 3.15, 2.25, -6.975); R.calPage.visible = false; plane(0.62, 0.78, M({ roughness: 0.95, color: '#d8d0c2' }), 0, 0, -0.001, Math.PI, R.calPage);
   box(0.04, 0.04, 0.04, M({ color: '#2a2a2a' }), 3.15, 2.66, -6.98);
   // clock
   const clT = tex(256, 256, (g) => { g.fillStyle = '#f6ecd2'; g.beginPath(); g.arc(128, 128, 120, 0, 7); g.fill(); g.lineWidth = 12; g.strokeStyle = '#3a2418'; g.stroke(); for (let i = 0; i < 12; i++) { const a = i / 12 * 6.283; g.lineWidth = 8; g.beginPath(); g.moveTo(128 + Math.sin(a) * 88, 128 - Math.cos(a) * 88); g.lineTo(128 + Math.sin(a) * 108, 128 - Math.cos(a) * 108); g.stroke(); } });
