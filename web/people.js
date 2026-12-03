@@ -201,7 +201,7 @@ export function person(g, cx, gy, o = {}) {
       case 'pen': return [[sx, sy], [sx + s * 30, sy + 70], [bx + s * 6, sy + 96 + wj * 0.2]];
       case 'posL': return [[sx, sy], [sx - 34, sy + 52], [bx + f * 40 - 108, sy + 44 + (o.posterY || 0)]];
       case 'posR': return [[sx, sy], [sx + 34, sy + 52], [bx + f * 40 + 108, sy + 44 + (o.posterY || 0)]];
-      case 'knock': return [[sx, sy], [sx + s * 58, sy + 6], [sx + s * 104, sy - 54 + wj]];
+      case 'knock': return [[sx, sy], [sx + s * 78, sy + 4], [sx + s * 150, sy - 50 + wj]];
       case 'thumb': return [[sx, sy], [sx + s * 50, sy + 40], [sx + s * 86, sy - 20]];
       case 'tiny': return [[sx, sy], [sx + s * 50, sy + 34], [sx + s * 104, sy - 6]];
       case 'show': return [[sx, sy], [sx + s * 64, sy - 10], [sx + s * 112, sy - 92]];
@@ -251,7 +251,7 @@ export function person(g, cx, gy, o = {}) {
   const patch = (sd) => { const inn = sd * R * ((RK ? 0.72 : 0.66) - sd * f * 0.24), out = sd * R * 1.25; P(g);
     g.moveTo(hx + out, hy - R * 0.5); g.lineTo(hx + inn, hy - R * 0.5); g.bezierCurveTo(hx + inn - sd * R * 0.04, hy - R * 0.2, hx + inn + sd * R * 0.06, hy - R * 0.02, hx + inn + sd * R * 0.2, hy + R * 0.14);
     g.quadraticCurveTo(hx + inn + sd * R * 0.26, hy + R * 0.06, hx + inn + sd * R * 0.3, hy + R * 0.18); g.lineTo(hx + out, hy + R * 0.2); g.closePath(); };
-  if (RK && (C.hat !== 'none' || C.hair === 'bald')) for (const sd of [-1, 1]) { const hc = C.hairCol, top = C.hair === 'bald' ? -0.42 : -0.62, inn = 0.74 - sd * f * 0.18; P(g);
+  if (RK && (C.hat !== 'none' || C.hair === 'bald')) for (const sd of [-1, 1]) { const hc = C.hairCol, top = C.hair === 'bald' ? -0.42 : -0.62, inn = 0.74 + sd * f * 0.18; P(g);
     g.moveTo(hx + sd * R * 1.3, hy + R * top); g.lineTo(hx + sd * R * inn, hy + R * top); for (let i = 1; i <= 8; i++) { const v = i / 8; g.lineTo(hx + sd * R * (inn + 0.1 * v + 0.035 * Math.sin(v * Math.PI * 4)), hy + R * (top + (0.24 - top) * v)); }
     g.lineTo(hx + sd * R * 1.3, hy + R * 0.3); g.closePath(); const pg = g.createLinearGradient(0, hy + R * top, 0, hy + R * 0.25); pg.addColorStop(0, mix(hc, 0.15)); pg.addColorStop(1, mix(hc, -0.2)); g.fillStyle = pg; g.fill(); g.lineWidth = 3; g.strokeStyle = OL; g.stroke();
     g.save(); g.clip(); g.globalAlpha = 0.3; for (let i = 0; i < 4; i++) path(g, [[hx + sd * R * (inn + 0.12 + i * 0.07), hy + R * (top + 0.08)], [hx + sd * R * (inn + 0.2 + i * 0.07), hy + R * 0.18]], 3, mix(C.hairHi || hc, 0.4)); g.restore(); }

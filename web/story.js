@@ -102,7 +102,7 @@ export function castAt(f) {
   // ---------- S3 boss shows him how: knock, sign, SLAM
   if (f < 321) { const op = doorOpen(f, 256, 266), sl = f >= 296;
     const b = walker('boss', 'boss', bS3, f, { seed: 4, y: f > 236 ? STOOP : 0, expr: f < 270 ? 'determined' : f < 296 ? 'smug' : (blink(f, 4) ? 'blink' : 'unsure'), face: [S2[0], 21.5], keepFace: f > 246,
-      o: f < 250 ? { L: 'posL', R: 'posR', poster: true, posterY: 30 } : f < 268 ? { R: 'knock', L: 'hang', wj: Math.round(Math.abs(Math.sin((f - 250) / 2.2)) * -18) } : f < 300 ? { L: 'posL', R: 'posR', poster: true, posterY: -46 } : { L: 'posL', R: 'posR', poster: true, posterY: 20, tilt: -0.08 } });
+      o: f < 250 ? { L: 'posL', R: 'posR', poster: true, posterY: 30 } : f < 268 ? { L: 'knock', R: 'hang', wj: Math.round(Math.abs(Math.sin((f - 250) / 2.2)) * -18) } : f < 300 ? { L: 'posL', R: 'posR', poster: true, posterY: -46 } : { L: 'posL', R: 'posR', poster: true, posterY: 20, tilt: -0.08 } });
     b.y = STOOP * ss(238, 248, f); add(b);
     add(walker('newguy', 'newguy', nS3, f, { seed: 2, expr: f > 298 ? 'unsure' : 'curious', face: [S2[0], 21], o: { L: 'clip', clipboard: true, stackR: true } }));
     if (f > 258 && !sl) add(stand('d3', 'd3', S2[0] - 0.05, 21.25, [S2[0], 17], { expr: f < 280 ? 'curious' : 'bored', look: 0 }, { y: FLOOR, bias: 0.05, f }));
@@ -142,7 +142,7 @@ export function castAt(f) {
   // ---------- S8 two weeks later: the boss at the new guy's doors
   if (f < 936) { const op = doorOpen(f, 890, 900);
     add(walker('boss', 'boss', bS8, f, { seed: 4, y: f > 872 ? STOOP * ss(872, 882, f) : 0, expr: f < 900 ? 'determined' : 'smug', face: [D3[0] - 0.2, -6.2], keepFace: f > 880,
-      o: f < 876 ? { L: 'posL', R: 'posR', poster: true, posterY: 30 } : f < 896 ? { R: 'knock', L: 'hang', wj: Math.round(Math.abs(Math.sin((f - 876) / 2.2)) * -18) } : { L: 'posL', R: 'posR', poster: true, posterY: -46 } }));
+      o: f < 876 ? { L: 'posL', R: 'posR', poster: true, posterY: 30 } : f < 896 ? { L: 'knock', R: 'hang', wj: Math.round(Math.abs(Math.sin((f - 876) / 2.2)) * -18) } : { L: 'posL', R: 'posR', poster: true, posterY: -46 } }));
     if (f > 892) add(stand('own', 'own', D3[0] - 0.05, -6.15, [D3[0] + 1, -3], { expr: f < 915 ? 'curious' : 'neutral', look: 0.4 }, { y: FLOOR, bias: 0.05, f }));
     return C; }
   // ---------- S9 three out of four say yes
