@@ -1,0 +1,46 @@
+name: tts
+# plain (unencrypted) variant of the tts-runner kit: synthetic Kokoro reference voice only
+on:
+  push:
+    paths: ['jobs/trigger.txt']
+  workflow_dispatch:
+    inputs:
+      job:
+        description: job dir name in jobs/
+        default: lawnsign
+      model:
+        default: Qwen/Qwen3-TTS-12Hz-1.7B-Base
+      script:
+        default: synth_emo.py
+      shards:
+        default: '6'
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3, 4, 5]
+    env:
+      JOB: ${{ inputs.job || 'lawnsign' }}
+      MODEL: ${{ inputs.model || 'Qwen/Qwen3-TTS-12Hz-1.7B-Base' }}
+      SCRIPT: ${{ inputs.script || 'synth_emo.py' }}
+      NSHARDS: ${{ inputs.shards || '6' }}
+      SHARD: ${{ matrix.shard }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/huggingface
+          key: hf-qwen3tts-1.7b-base-customvoice
+      - name: install
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq sox libsox-fmt-all >/dev/null
+          pip install -q --extra-index-url https://download.pytorch.org/whl/cpu torch torchaudio qwen-tts soundfile
+      - name: synth
+        run: python "$SCRIPT" "jobs/$JOB" out
+      - uses: actions/upload-artifact@v4
+        with: {name: 'result-${{ matrix.shard }}', path: out/, retention-days: 3, if-no-files-found: ignore}

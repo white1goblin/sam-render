@@ -1,0 +1,91 @@
+{
+ "ref_audio": "ref.wav",
+ "ref_text": "Every evening, the old keeper climbed the narrow stairs, lit the lamp, and watched the fishing boats drift slowly back into the quiet harbor.",
+ "lines": [
+  {
+   "id": "00",
+   "instruct": "Speak with quiet intrigue, like opening a good story.",
+   "text": "This sign hides his whole front door."
+  },
+  {
+   "id": "01",
+   "instruct": "Speak with a light, amused smile.",
+   "text": "And he said yes."
+  },
+  {
+   "id": "02",
+   "instruct": "Speak in a relaxed, easy storytelling tone.",
+   "text": "The new guy has one job: get giant signs like this on people's lawns."
+  },
+  {
+   "id": "03",
+   "instruct": "Speak with a light, amused smile.",
+   "text": "His boss shows him how."
+  },
+  {
+   "id": "04",
+   "instruct": "Speak brisk and deadpan, with a dry rhythm.",
+   "text": "Knock. Here's the sign. Slam."
+  },
+  {
+   "id": "05",
+   "instruct": "Speak dry and deadpan, slightly weary.",
+   "text": "Slam. Slam. Only one house in six says yes."
+  },
+  {
+   "id": "06",
+   "instruct": "Speak curious and a little lighter.",
+   "text": "Instead, the new guy asks for something tiny: a paper sign, three inches wide."
+  },
+  {
+   "id": "07",
+   "instruct": "Speak plainly, with a small knowing smile.",
+   "text": "It says: Be a safe driver. For the window."
+  },
+  {
+   "id": "08",
+   "instruct": "Speak with amused disbelief.",
+   "text": "\"A sticker?\" his boss laughs."
+  },
+  {
+   "id": "09",
+   "instruct": "Speak smug and mocking, like a cocky salesman.",
+   "text": "\"I sell billboards, kid. You sell stamps.\""
+  },
+  {
+   "id": "10",
+   "instruct": "Speak calm and wry.",
+   "text": "But people take it. Who's against safe driving?"
+  },
+  {
+   "id": "11",
+   "instruct": "Speak low and tense, slowly.",
+   "text": "Then, two weeks later, the boss knocks on the new guy's doors, with the same ugly sign."
+  },
+  {
+   "id": "12",
+   "instruct": "Speak with quiet surprise, letting it land.",
+   "text": "And three out of four say yes."
+  },
+  {
+   "id": "13",
+   "instruct": "Speak calm and knowing, slightly slower.",
+   "text": "You see, once a guy puts up that little sign, he starts to see himself as the kind of guy who does this sort of thing."
+  },
+  {
+   "id": "14",
+   "instruct": "Speak calm and knowing, slightly slower.",
+   "text": "And that guy says yes."
+  },
+  {
+   "id": "15",
+   "instruct": "Speak with a dry, amused smile.",
+   "text": "Now the whole street hides behind ugly signs."
+  },
+  {
+   "id": "16",
+   "instruct": "Speak warm and gently ironic.",
+   "text": "And every owner is proud of his."
+  }
+ ]
+}
