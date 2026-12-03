@@ -128,3 +128,50 @@ export function giftBox(g, x, y) {
   g.beginPath(); g.ellipse(0, -31, 6, 5, 0, 0, 7); g.fillStyle = '#d8a428'; g.fill(); g.stroke();
   g.restore();
 }
+
+// thin 3-inch paper sign: "BE A SAFE DRIVER", amateur block letters, slightly curled, one tape strip
+export function tinySign(g, x, y, rot = 0, sc = 1) {
+  g.save(); g.translate(x, y); g.rotate(rot); g.scale(sc, sc);
+  softShadow(g, 3, 28, 26, 5, 0.25);
+  g.beginPath(); g.moveTo(-25, -25); g.quadraticCurveTo(0, -27, 25, -24); g.lineTo(26, 24); g.quadraticCurveTo(0, 26.5, -25, 25); g.closePath();
+  const pg = g.createLinearGradient(-25, -25, 25, 25); pg.addColorStop(0, '#ffffff'); pg.addColorStop(0.6, '#f6f2e6'); pg.addColorStop(1, '#ddd6c4'); g.fillStyle = pg; g.fill();
+  g.save(); g.clip(); const R = mk(41); for (let i = 0; i < 60; i++) { g.fillStyle = R() > 0.5 ? 'rgba(120,100,70,0.06)' : 'rgba(255,255,255,0.3)'; g.fillRect(-25 + R() * 50, -25 + R() * 50, 1.5, 1.5); }
+  g.fillStyle = '#1a1418'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = '900 11.5px MB, Arial Black, sans-serif';
+  const word = (t, yy, r) => { g.save(); g.translate(0, yy); g.rotate(r); g.fillText(t, 0, 0); g.restore(); };
+  word('BE A', -12, -0.03); word('SAFE', 0, 0.02); g.font = '900 10px MB, Arial Black, sans-serif'; word('DRIVER', 12, -0.02);
+  const sh = g.createLinearGradient(-25, 0, 25, 0); sh.addColorStop(0, 'rgba(0,0,0,0)'); sh.addColorStop(1, 'rgba(60,40,20,0.12)'); g.fillStyle = sh; g.fillRect(-26, -26, 52, 52); g.restore();
+  g.beginPath(); g.moveTo(-25, -25); g.quadraticCurveTo(0, -27, 25, -24); g.lineTo(26, 24); g.quadraticCurveTo(0, 26.5, -25, 25); g.closePath(); g.lineWidth = 1.8; g.strokeStyle = OLP; g.stroke();
+  g.save(); g.translate(-14, -25); g.rotate(-0.25); g.fillStyle = 'rgba(235,232,210,0.75)'; g.fillRect(-9, -3.5, 18, 7); g.restore();
+  g.restore();
+}
+
+// stack of tiny paper signs held loosely (fanned)
+export function tinyStack(g, x, y, n = 4) { for (let i = 0; i < n; i++) tinySign(g, x + (i - n / 2) * 3, y - i * 2.5, (i - n / 2) * 0.06, 0.92); }
+
+// foam-core presentation board: a photo of a nice house hidden behind the huge DRIVE CAREFULLY sign
+export function posterBoard(g, x, y, rot = 0, w = 230, h = 160) {
+  const R = mk(77); g.save(); g.translate(x, y); g.rotate(rot);
+  softShadow(g, 4, h / 2 + 6, w * 0.55, 9, 0.3);
+  // board edge (thickness) + white border
+  rr(g, -w / 2 + 3, -h / 2 + 4, w, h, 4); g.fillStyle = '#b8b0a0'; g.fill();
+  rr(g, -w / 2, -h / 2, w, h, 4); const bg = g.createLinearGradient(-w / 2, -h / 2, w / 2, h / 2); bg.addColorStop(0, '#ffffff'); bg.addColorStop(1, '#e6e0d2'); g.fillStyle = bg; g.fill();
+  // photo
+  const px = -w / 2 + 9, py = -h / 2 + 9, pw = w - 18, ph = h - 30; g.save(); g.beginPath(); g.rect(px, py, pw, ph); g.clip();
+  const sk = g.createLinearGradient(0, py, 0, py + ph); sk.addColorStop(0, '#5aa0ea'); sk.addColorStop(0.55, '#cfe6f8'); sk.addColorStop(0.56, '#7cc04a'); sk.addColorStop(1, '#4a8a2a'); g.fillStyle = sk; g.fillRect(px, py, pw, ph);
+  // house
+  g.fillStyle = '#f6dc8a'; g.fillRect(px + pw * 0.18, py + ph * 0.3, pw * 0.64, ph * 0.3); g.fillStyle = '#5a4a52'; g.beginPath(); g.moveTo(px + pw * 0.12, py + ph * 0.31); g.lineTo(px + pw * 0.5, py + ph * 0.1); g.lineTo(px + pw * 0.88, py + ph * 0.31); g.closePath(); g.fill();
+  g.fillStyle = '#2a3c58'; g.fillRect(px + pw * 0.24, py + ph * 0.36, pw * 0.1, ph * 0.12); g.fillRect(px + pw * 0.66, py + ph * 0.36, pw * 0.1, ph * 0.12);
+  for (let i = 0; i < 18; i++) { g.fillStyle = `rgba(40,90,30,${0.5 + R() * 0.4})`; g.beginPath(); g.arc(px + R() * pw, py + ph * (0.58 + R() * 0.05), 4 + R() * 6, 0, 7); g.fill(); }
+  // the huge crude sign in front
+  const sx = px + pw * 0.16, sy = py + ph * 0.34, sw = pw * 0.68, sh = ph * 0.42; g.fillStyle = '#7a5a34'; g.fillRect(sx + sw * 0.15, sy + sh, 4, ph * 0.2); g.fillRect(sx + sw * 0.82, sy + sh, 4, ph * 0.2);
+  g.fillStyle = '#f2ece0'; g.fillRect(sx, sy, sw, sh); g.lineWidth = 1.5; g.strokeStyle = '#6a4a2a'; g.strokeRect(sx, sy, sw, sh);
+  g.textAlign = 'left'; g.textBaseline = 'alphabetic'; let xx = sx + 6; for (const ch of 'DRIVE') { g.save(); g.translate(xx, sy + sh * 0.47 + (R() - 0.5) * 3); g.rotate((R() - 0.5) * 0.2); g.font = '900 17px MB, Arial Black'; g.fillStyle = '#16121a'; g.fillText(ch, 0, 0); xx += g.measureText(ch).width * 1.02; g.restore(); }
+  xx = sx + 4; for (const ch of 'CAREFULLY') { g.save(); g.translate(xx, sy + sh * 0.9 + (R() - 0.5) * 3); g.rotate((R() - 0.5) * 0.2); g.font = '900 12.5px MB, Arial Black'; g.fillStyle = '#c42a1a'; g.fillText(ch, 0, 0); xx += g.measureText(ch).width * 1.0; g.restore(); }
+  // photo gloss + print grain
+  const gl = g.createLinearGradient(px, py, px + pw, py + ph); gl.addColorStop(0, 'rgba(255,255,255,0.25)'); gl.addColorStop(0.35, 'rgba(255,255,255,0)'); gl.addColorStop(1, 'rgba(0,0,0,0.12)'); g.fillStyle = gl; g.fillRect(px, py, pw, ph);
+  g.restore(); g.lineWidth = 1.4; g.strokeStyle = 'rgba(40,30,30,0.5)'; g.strokeRect(px, py, pw, ph);
+  // caption strip handwritten
+  g.fillStyle = 'rgba(30,40,90,0.85)'; g.font = 'italic 700 13px Arial'; g.textAlign = 'center'; g.fillText('Citizens for Safe Driving', 0, h / 2 - 7);
+  rr(g, -w / 2, -h / 2, w, h, 4); g.lineWidth = 2.6; g.strokeStyle = OLP; g.stroke();
+  g.restore();
+}

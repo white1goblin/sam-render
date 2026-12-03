@@ -1,6 +1,6 @@
-// Story timing for "The Waitress Who Always Turned Back" (1989 frames @30). Word frames from work/words_asr.json.
-import { TABLES, JAR } from './set.js';
-export const N = 1992;
+// Story timing for "The Lawn Sign Trap" (1330 frames @30). Phrase frames from work/phrases.json.
+import { HX, doorN, doorS } from './set.js';
+export const N = 1330;
 const cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 const lerp = (a, b, t) => a + (b - a) * t;
 const ss = (a, b, x) => { const t = cl((x - a) / (b - a)); return t * t * (3 - 2 * t); };
@@ -19,71 +19,19 @@ function mkPath(pts) { const f0 = pts[0][0], f1 = pts[pts.length - 1][0]; const 
   fn.smooth = (f) => { let x = 0, z = 0; for (let d = -8; d <= 8; d++) { const k = cl(Math.round(f + d) - (f0 - 1), 0, X.length - 1); x += X[k]; z += Z[k]; } return [x / 17, z / 17]; };
   return fn; }
 const blink = (f, s) => ((f + s * 29 + 31) % (83 + s * 7)) < 3;
-const gHook = mkPath([[-30, -3.75, 1.65], [0, -3.45, 2.05], [56, -3.0, 2.9], [86, -3.0, 2.9], [100, -3.08, 2.75], [128, -3.62, 1.92], [400, -3.62, 1.92]]);
-const gRace = mkPath([[147, -3.62, 1.92], [175, -3.3, 1.5], [215, -2.4, -1.2], [262, -2.1, -2.6], [310, -2.1, -2.7]]);
-const tRace = mkPath([[147, 1.0, -2.0], [190, 1.3, -0.4], [240, 2.9, 0.2], [300, 4.4, -0.6], [330, 4.45, -0.55]]);
-const tSys = mkPath([[318, 4.2, -1.1], [366, 4.72, 2.2], [460, 4.72, 2.2]]);
-const gOne = mkPath([[440, -1.6, -2.5], [470, -2.02, -2.75], [520, -2.02, -2.75]]);
-const g7 = mkPath([[766, -3.62, 1.92], [848, -3.62, 1.92], [868, -3.3, 1.2], [906, -2.55, -1.1], [935, -2.55, -1.1], [964, -3.55, 1.85], [1010, -3.6, 1.9]]);
-const gYou = mkPath([[1505, -3.62, 1.92], [1518, -3.62, 1.92], [1532, -3.0, 2.6], [1540, -3.0, 2.6], [1556, -3.62, 1.92], [1630, -3.62, 1.92]]);
-const gSci = mkPath([[1740, -3.62, 1.92], [1765, -3.2, 2.85], [1778, -3.2, 2.85], [1796, -3.62, 1.92], [1830, -3.62, 1.92]]);
-const gFri = mkPath([[1111, 4.55, -5.4], [1176, 4.55, -5.4], [1204, 3.68, -5.5], [1260, 3.68, -5.5]]);
-const tHook = mkPath([[1840, 2.45, 1.5], [1868, 2.6, 1.75], [1925, 3.15, 2.85], [1958, 3.15, 2.85], [1972, 3.08, 2.7], [1999, 2.8, 2.2]]);
 
-// ================= camera: one shot = one continuous Catmull-Rom move through keys [frame, pos, tgt, fov, range?]
-// a shot with 'follow' treats pos/tgt as offsets from the smoothed position of a walker, so the subject always stays framed
-const SH = [
-  { f0: -99, follow: gHook, keys: [
-    [0, [1.2, 1.0, 3.3], [-0.3, 1.05, -0.4], 40], [56, [1.15, 1.0, 2.8], [-0.3, 1.05, -0.4], 40], [86, [1.1, 1.05, 2.75], [-0.3, 1.05, -0.4], 40],
-    [128, [0.95, 1.2, 2.6], [-0.5, 1.0, -0.8], 39], [146, [0.9, 1.22, 2.55], [-0.5, 1.0, -0.8], 38]] },
-  { f0: 147, keys: [
-    [147, [-2.72, 1.22, 4.47], [-4.12, 1.0, 1.12], 38], [190, [-3.6, 3.2, 5.6], [-3.9, 0.7, -2.0], 46], [240, [2.2, 3.2, 5.6], [2.4, 0.7, -2.0], 46],
-    [280, [3.1, 1.6, -3.4], [3.15, 1.25, -6.3], 40], [317, [3.12, 1.5, -3.7], [3.15, 1.25, -6.3], 38]] },
-  { f0: 318, follow: tSys, keys: [
-    [318, [-1.6, 1.25, 3.2], [0.2, 1.0, -0.5], 40], [366, [-1.2, 1.15, 2.8], [0.35, 0.95, -0.4], 40], [410, [-0.9, 1.1, 2.35], [0.35, 0.92, -0.4], 38],
-    [440, [-0.8, 1.22, 2.45], [0.05, 1.15, 0], 38], [456, [-0.78, 1.23, 2.38], [0.05, 1.16, 0], 37]] },
-  { f0: 457, keys: [
-    [457, [-0.6, 1.25, 0.2], [-2.3, 1.0, -2.9], 40], [478, [-0.9, 1.2, -0.2], [-2.35, 1.0, -3.0], 40], [490, [-2.62, 1.28, -2.78], [-2.84, 0.8, -3.52], 32], [512, [-2.66, 1.24, -2.86], [-2.84, 0.8, -3.52], 31]] },
-  { f0: 513, keys: [
-    [513, [3.1, 1.45, -2.6], [3.1, 1.2, -5.6], 46], [560, [3.05, 1.4, -2.9], [3.1, 1.2, -5.6], 45], [606, [3.0, 1.38, -3.15], [3.05, 1.22, -5.6], 44]] },
-  { f0: 607, keys: [
-    [607, [3.15, 1.75, -3.9], [3.15, 1.6, -6.6], 42], [700, [3.1, 1.62, -4.0], [3.1, 1.5, -6.5], 42], [722, [3.4, 1.42, -4.6], [3.45, 1.3, -6.3], 36], [762, [3.43, 1.38, -4.8], [3.45, 1.3, -6.3], 34]] },
-  { f0: 766, follow: g7, keys: [
-    [766, [1.5, 1.25, 2.8], [-0.3, 1.0, -0.6], 40], [812, [1.2, 1.2, 2.5], [-0.3, 1.0, -0.6], 40], [848, [1.6, 1.1, 2.4], [-0.2, 1.05, -0.6], 40],
-    [880, [2.1, 1.05, 1.3], [0.05, 1.1, -0.2], 42], [912, [2.2, 1.05, 1.3], [-0.15, 1.1, -0.4], 42], [940, [2.2, 1.1, 1.4], [-0.3, 1.1, -0.5], 42],
-    [966, [1.6, 1.2, 2.6], [-0.3, 1.0, -0.6], 40], [1008, [1.1, 1.25, 2.4], [-0.4, 1.0, -0.7], 38]] },
-  { f0: 1012, keys: [[1012, [-2.62, 1.28, -2.78], [-2.84, 0.8, -3.52], 32], [1036, [-2.58, 1.25, -2.84], [-2.84, 0.8, -3.52], 31]] },
-  { f0: 1036, keys: [[1036, [2.38, 1.28, -2.28], [2.16, 0.8, -3.02], 32], [1056, [2.42, 1.25, -2.34], [2.16, 0.8, -3.02], 31]] },
-  { f0: 1056, keys: [[1056, [2.25, 1.95, -2.55], [2.4, 0.8, -3.02], 40], [1080, [2.55, 1.9, -2.6], [2.4, 0.8, -3.02], 38]] },
-  { f0: 1080, keys: [[1080, [0.3, 3.3, 5.6], [0.0, 0.3, 0.2], 62], [1110, [0.1, 3.35, 5.5], [-0.1, 0.3, 0.1], 60]] },
-  { f0: 1111, keys: [
-    [1111, [3.15, 2.2, -5.1], [3.15, 2.2, -6.9], 36], [1138, [3.45, 1.5, -4.7], [3.45, 1.3, -6.3], 36], [1172, [3.4, 1.5, -4.4], [3.4, 1.32, -6.3], 38],
-    [1215, [3.1, 1.65, -2.7], [3.1, 1.45, -6.2], 52], [1257, [3.1, 1.68, -2.5], [3.1, 1.45, -6.2], 52]] },
-  { f0: 1258, keys: [
-    [1258, [0.7, 1.35, 1.0], [1.95, 1.0, -2.6], 42], [1300, [1.0, 1.2, 0.3], [2.0, 0.95, -2.7], 40], [1322, [0.85, 1.25, 0.4], [2.0, 1.0, -2.65], 42],
-    [1346, [0.6, 1.38, 0.7], [1.8, 1.15, -2.4], 42], [1372, [0.55, 1.4, 0.9], [1.8, 1.15, -2.4], 41]] },
-  { f0: 1373, keys: [
-    [1373, [2.3, 2.4, 5.6], [2.3, 0.9, -2.0], 46], [1440, [5.6, 2.4, 5.6], [5.8, 0.9, -2.0], 46], [1505, [-3.6, 2.5, 5.6], [-4.0, 0.9, 0.2], 46],
-    [1560, [-2.9, 1.55, 4.7], [-4.0, 1.05, 1.2], 42], [1625, [-3.1, 1.45, 4.45], [-4.1, 1.05, 1.1], 40]] },
-  { f0: 1626, keys: [[1626, [-4.75, 1.2, 2.8], [-4.45, 1.12, 0.6], 34], [1675, [-4.7, 1.18, 2.6], [-4.45, 1.12, 0.6], 33]] },
-  { f0: 1676, keys: [[1676, [-4.12, 1.35, 1.75], [-4.15, 0.79, 1.47], 34], [1739, [-4.13, 1.25, 1.68], [-4.15, 0.79, 1.47], 30]] },
-  { f0: 1740, keys: [[1740, [-7.4, 1.5, 5.6], [-3.7, 1.0, 2.0], 44], [1825, [-7.2, 1.55, 5.6], [-3.6, 1.0, 2.0], 44]] },
-  { f0: 1826, keys: [[1826, [3.4, 1.5, -4.5], [3.45, 1.3, -6.3], 36], [1867, [3.44, 1.42, -4.75], [3.45, 1.3, -6.3], 32]] },
-  { f0: 1868, follow: tHook, keys: [
-    [1868, [1.2, 1.0, 3.3], [-0.3, 1.05, -0.4], 40], [1925, [1.15, 1.0, 2.8], [-0.3, 1.05, -0.4], 40], [1958, [1.1, 1.05, 2.75], [-0.3, 1.05, -0.4], 40], [1992, [1.05, 1.08, 2.85], [-0.3, 1.05, -0.4], 40]] },
-];
-SH.forEach((s, i) => { s.i = i; s.f1 = i < SH.length - 1 ? SH[i + 1].f0 : 99999; });
-export const SHOTS = SH;
-export function camAt(f) {
-  const s = SH.findLast((q) => f >= q.f0) || SH[0], K = s.keys;
-  let i = 0; while (i < K.length - 2 && f >= K[i + 1][0]) i++;
-  const a = K[i], b = K[Math.min(i + 1, K.length - 1)], A = K[Math.max(0, i - 1)], B = K[Math.min(K.length - 1, i + 2)];
-  let t = b[0] === a[0] ? 0 : cl((f - a[0]) / (b[0] - a[0])); t = s5(t) * 0.6 + t * 0.4;
-  const P = [0, 1, 2].map((q) => cr(A[1][q], a[1][q], b[1][q], B[1][q], t)), G = [0, 1, 2].map((q) => cr(A[2][q], a[2][q], b[2][q], B[2][q], t));
-  if (s.follow) { const [x, z] = s.follow.smooth(f); P[0] += x; P[2] += z; G[0] += x; G[2] += z; }
-  P[0] += Math.sin(f / 37) * 0.008; P[1] += Math.sin(f / 51 + 1) * 0.006; G[0] += Math.sin(f / 43 + 2) * 0.006;
-  return { pos: P, tgt: G, fov: lerp(a[3], b[3], t), roll: Math.sin(f / 70) * 0.008, cut: s.i, range: a[4] };
-}
+// ---- key places
+const D3 = doorN(3);                  // hero house door (x -0.9, z -5.45)
+const S2 = doorS(2), S1d = doorS(1), S0d = doorS(0);
+const STOOP = 0.36, FLOOR = 0.42;
+const OWN0 = [2.0, -1.9];             // owner beside the giant sign in the hook / finale
+// ---- walk paths
+const nWalk = mkPath([[80, -12.5, 2.35], [150, -7.0, 2.45], [168, -6.6, 2.75], [210, -6.6, 2.75]]);
+const bS3 = mkPath([[205, S2[0] + 0.15, 17.2], [240, S2[0] + 0.2, 19.3], [252, S2[0] - 0.7, 20.2], [330, S2[0] - 0.7, 20.2]]);
+const nS3 = mkPath([[205, S2[0] + 0.6, 16.0], [250, S2[0] + 0.4, 18.6], [330, S2[0] + 0.4, 18.6]]);
+const nS5 = mkPath([[416, D3[0] + 0.05, -0.6], [458, D3[0] + 0.1, -4.4], [472, D3[0] + 0.75, -5.0], [610, D3[0] + 0.75, -5.0]]);
+const nS5out = mkPath([[586, D3[0] + 0.75, -5.0], [612, D3[0] + 0.3, -3.0]]);
+const bS8 = mkPath([[840, D3[0] - 0.1, -1.4], [872, D3[0] + 0.1, -4.4], [884, D3[0] + 0.75, -5.0], [1000, D3[0] + 0.75, -5.0]]);
 
 function walker(id, who, path, f, opts = {}) { const p = path(f); const moving = p.v > 0.12;
   const o = { who, expr: blink(f, opts.seed || 1) ? 'blink' : (opts.expr || 'neutral'), ...(opts.o || {}) };
@@ -91,129 +39,146 @@ function walker(id, who, path, f, opts = {}) { const p = path(f); const moving =
   if (moving) { const hm = HALF * cl(p.v / 0.7, 0.35, 1); Object.assign(o, { legs: 'walk2', ph: p.ph, halfM: hm, liftPx: 30, lean: 6, bob: Math.round(Math.cos(p.ph * Math.PI * 4 - 0.9) * -3.5), tilt: (o.tilt || 0) + Math.sin(p.ph * Math.PI * 2) * 0.03 });
     if (!o.L && !o.R) { o.Af = 'swing'; o.Ab = 'swing'; } o.armA = Math.sin(p.ph * Math.PI * 2 + 0.35) * 0.9 * cl(p.v / 0.7, 0.3, 1); if (o.L || o.R) { o.L = o.L || 'swing'; o.R = o.R || 'swing'; } }
   else { o.legs = 'stand'; const br = Math.sin(f / 22 + (opts.seed || 1)); o.bob = (o.bob || 0) + Math.round(br * 1.5); }
-  return { id, x: p.x, z: p.z, k: 1, face: face || [p.x, p.z + 1], o, hero: true, turn: opts.turn, sh: opts.sh }; }
-// seated diner behind a table, facing the room
-const DINERS = { t6: ['d2', 'd3'], h2: ['walt', 'd4'], h3: ['d1', 'd6'], h4: ['d5', 'glasses'], m1: ['stache', 'benny'], r1: ['benny', 'glasses'], r2: ['walt', 'd1'], r3: ['alan', 'd4'], r4: ['d5', 'd2'], r5: ['stache', 'd3'], r6: ['d6', 'alan'] };
-function diners(f, C, ov = {}) { for (const [tk, list] of Object.entries(DINERS)) { const [x, z] = TABLES[tk]; list.forEach((who, j) => { const id = tk + j, seed = tk.charCodeAt(0) + j * 5 + tk.charCodeAt(1);
-    const o0 = ov[tk]?.[j] || ov[tk]?.all || {}; if (o0.hide) return;
-    const talk = Math.sin(f / 9 + seed) > 0.6 && !o0.expr; const look = Math.sin(f / 61 + seed * 0.7) * 0.9;
-    const o = { who, sit: true, legsVisible: false, seat: 236, expr: blink(f, seed % 9 + 1) ? 'blink' : (o0.expr || (talk ? 'happy' : 'neutral')), look: o0.look ?? look, tilt: (o0.tilt || 0) + Math.sin(f / 33 + seed) * 0.025, bob: Math.round(Math.sin(f / 17 + seed) * 1.2), ...(o0.o || {}) };
-    C[id] = { x: x + (j ? 0.25 : -0.25), z: z - 0.6, k: 0.96, face: [x + (j ? 0.25 : -0.25) + (o0.faceX ?? 0), z + 1], o, sh: 0.6 }; }); } }
+  return { id, x: p.x, z: p.z, y: opts.y ?? 0, k: 1, face: face || [p.x, p.z + 1], o, hero: true, turn: opts.turn, sh: opts.sh, bias: opts.bias }; }
+const stand = (id, who, x, z, face, o = {}, ex = {}) => ({ id, x, z, y: ex.y || 0, k: 1, face, hero: true, bias: ex.bias, res: ex.res, o: { who, legs: 'stand', bob: Math.round(Math.sin((ex.f || 0) / 22 + id.length) * 1.5), ...o } });
 
-const T6 = TABLES.t6, R4 = TABLES.r4, H3 = TABLES.h3, R1 = TABLES.r1, R3 = TABLES.r3;
+// ================= camera: one shot = one continuous Catmull-Rom move through keys [frame, pos, tgt, fov]
+const K0 = [[3.6, 0.85, 6.2], [-0.4, 2.35, -3.6], 50];
+const SH = [
+  { f0: -99, span: 12, keys: [[0, ...K0], [46, [3.4, 0.9, 5.2], [-0.2, 2.2, -3.6], 48], [78, [3.3, 1.0, 4.3], [0.3, 1.9, -3.2], 44], [92, [2.6, 1.05, 4.2], [-3.0, 1.6, 0.6], 44]] },
+  { f0: 92, follow: nWalk, span: 10, keys: [[92, [-0.6, 1.0, -3.0], [0.9, 1.25, 0.6], 44], [140, [-0.4, 1.05, -2.9], [1.0, 1.25, 0.8], 44], [168, [-1.2, 1.3, -4.4], [0.9, 1.35, 1.3], 42], [208, [-1.3, 1.32, -4.6], [0.95, 1.35, 1.35], 42]] },
+  { f0: 210, span: 9, keys: [[210, [-3.2, 1.2, 15.4], [-7.1, 1.3, 19.4], 48], [252, [-3.6, 1.25, 16.0], [-7.2, 1.35, 19.8], 46], [296, [-3.9, 1.3, 16.5], [-7.3, 1.4, 20.0], 44], [320, [-4.0, 1.3, 16.7], [-7.3, 1.4, 20.0], 43]] },
+  { f0: 321, span: 8, keys: [[321, [S1d[0] + 3.4, 1.3, 16.6], [S1d[0] - 0.3, 1.4, 20.4], 44], [340, [S1d[0] + 3.1, 1.32, 16.9], [S1d[0] - 0.3, 1.4, 20.4], 42]] },
+  { f0: 341, span: 8, keys: [[341, [S0d[0] - 3.4, 1.2, 16.7], [S0d[0] + 0.3, 1.4, 20.4], 44], [360, [S0d[0] - 3.1, 1.25, 17.0], [S0d[0] + 0.3, 1.4, 20.4], 42]] },
+  { f0: 361, span: 28, keys: [[361, [33, 8.0, 8.5], [16.5, 0.6, 19.0], 48], [416, [32, 9.5, 7.5], [15.5, 0.5, 19.0], 50]] },
+  { f0: 417, follow: nS5, span: 9, keys: [[417, [-2.0, 1.2, 2.8], [0.6, 1.1, -1.4], 44], [470, [-1.9, 1.3, 2.9], [0.5, 1.25, -1.0], 42], [486, [-2.0, 1.35, 2.4], [-0.5, 1.3, -1.0], 42]] },
+  { f0: 487, span: 6, keys: [[487, [-2.6, 1.45, -1.3], [-0.25, 1.4, -5.5], 40], [534, [-2.35, 1.48, -1.7], [-0.2, 1.42, -5.5], 38]] },
+  { f0: 536, span: 8, keys: [[536, [1.92, 1.56, -5.38], [1.88, 1.54, -6.05], 30], [560, [1.98, 1.57, -5.2], [1.86, 1.53, -6.05], 32], [584, [2.4, 1.55, -4.2], [1.3, 1.45, -6.0], 40], [610, [2.9, 1.5, -0.9], [-0.4, 1.45, -5.4], 48]] },
+  { f0: 611, span: 9, keys: [[611, [-5.5, 0.6, -2.5], [-5.6, 1.5, 3.0], 42], [660, [-5.9, 0.62, -2.7], [-5.6, 1.5, 3.0], 42], [700, [-6.6, 0.64, -2.6], [-5.6, 1.5, 3.0], 41], [728, [-7.2, 0.66, -2.4], [-5.6, 1.5, 3.0], 40]] },
+  { f0: 729, span: 8, keys: [[729, [13.4, 1.4, -1.4], [10.0, 1.25, -5.3], 42], [765, [13.0, 1.42, -1.7], [10.0, 1.28, -5.3], 40]] },
+  { f0: 766, span: 16, keys: [[766, [16.5, 1.55, 2.7], [-8, 0.9, 0.0], 30], [810, [15.0, 1.6, 2.6], [-8, 0.9, 0.0], 28]] },
+  { f0: 811, span: 10, keys: [[811, [4.6, 1.5, 2.6], [0.4, 2.2, -5.6], 46], [846, [4.2, 1.35, 1.6], [0.2, 1.8, -5.6], 44], [884, [-2.4, 1.4, -0.9], [-0.3, 1.4, -5.4], 42], [935, [-2.5, 1.45, -1.2], [-0.25, 1.4, -5.5], 40]] },
+  { f0: 936, span: 7, keys: [[936, [-2.5, 1.45, -1.4], [-0.5, 1.4, -5.5], 40], [966, [-2.4, 1.45, -1.7], [-0.5, 1.42, -5.5], 39], [990, [-2.35, 1.45, -1.8], [-0.5, 1.42, -5.5], 39]] },
+  { f0: 991, span: 7, keys: [[991, [2.0, 1.52, -5.5], [1.9, 1.5, -6.05], 30], [1030, [2.7, 1.45, -4.2], [1.8, 1.45, -6.0], 38], [1070, [3.7, 0.8, -1.3], [1.9, 1.3, -5.0], 42], [1150, [3.9, 0.75, -0.9], [2.0, 1.3, -4.9], 41], [1192, [4.0, 0.8, -0.7], [2.0, 1.3, -4.9], 40]] },
+  { f0: 1193, span: 24, keys: [[1193, [22, 8.5, 9.5], [-4, 0.5, -3.5], 48], [1250, [12, 5.5, 7.0], [-2, 1.2, -3.6], 50], [1296, [5.0, 1.6, 6.0], [-0.4, 2.3, -3.6], 50], [1329, ...K0], [1340, ...K0]] },
+];
+SH.forEach((s, i) => { s.i = i; s.f1 = i < SH.length - 1 ? SH[i + 1].f0 : 99999; });
+export const SHOTS = SH;
+// foreground wipes (a tree trunk crossing the lens) that hide cuts: [start, end]
+export const WIPES = [[84, 100], [203, 217], [410, 424], [604, 618], [1185, 1199]];
+const SLAMS = [297, 326, 346];
+export function camAt(f) {
+  const s = SH.findLast((q) => f >= q.f0) || SH[0], K = s.keys;
+  let i = 0; while (i < K.length - 2 && f >= K[i + 1][0]) i++;
+  const a = K[i], b = K[Math.min(i + 1, K.length - 1)], A = K[Math.max(0, i - 1)], B = K[Math.min(K.length - 1, i + 2)];
+  let t = b[0] === a[0] ? 0 : cl((f - a[0]) / (b[0] - a[0])); t = s5(t) * 0.6 + t * 0.4;
+  const P = [0, 1, 2].map((q) => cr(A[1][q], a[1][q], b[1][q], B[1][q], t)), G = [0, 1, 2].map((q) => cr(A[2][q], a[2][q], b[2][q], B[2][q], t));
+  if (s.follow) { const [x, z] = s.follow.smooth(f); P[0] += x; P[2] += z; G[0] += x; G[2] += z; }
+  const hb = f < 1329 && f > 0 ? 1 : 0; // keep loop frames identical
+  P[0] += hb * Math.sin(f / 37) * 0.008; P[1] += hb * Math.sin(f / 51 + 1) * 0.006; G[0] += hb * Math.sin(f / 43 + 2) * 0.006;
+  for (const sf of SLAMS) { const d = f - sf; if (d >= 0 && d < 10) { const k = (1 - d / 10) * 0.035; G[0] += Math.sin(d * 2.7) * k; G[1] += Math.cos(d * 3.3) * k; } }
+  let wipe = null; for (const [w0, w1] of WIPES) if (f >= w0 && f <= w1) wipe = (f - w0) / (w1 - w0);
+  return { pos: P, tgt: G, fov: lerp(a[3], b[3], t), roll: hb * Math.sin(f / 70) * 0.008, cut: s.i, span: s.span, wipe };
+}
+
+// homeowners of the north row (the new guy's street) and the south row (the boss's street)
+const NOWN = ['d1', 'd4', 'walt', 'own', 'd2', 'd5', 'glasses'];
+const doorOpen = (f, a, b) => cl((f - a) / Math.max(1, b - a));
 
 export function castAt(f) {
-  const C = {};
-  const add = (a) => { C[a.id] = a; };
-  // ---------- S1 hook
-  if (f < 147) { diners(f, C, { t6: { all: f > 112 ? { expr: f > 120 ? 'delight' : 'curious', look: 0.6 } : { look: 0.5 } } });
-    const tn = f < 82 ? 0 : f < 95 ? s5((f - 82) / 13) : 1;
-    const g = walker('gina', 'gina', gHook, f, { seed: 3, expr: f < 60 ? 'neutral' : f < 82 ? 'curious' : 'determined', face: tn < 0.5 ? [-1.5, 5] : T6, keepFace: f > 82 && f < 100, turn: f >= 82 && f < 95 ? tn : null,
-      o: { L: 'basket', basketL: true, R: f >= 105 ? (f < 112 ? 'offer' : 'raise') : f > 62 && f < 82 ? 'hang' : undefined, chocR: 1, tilt: f > 60 && f < 80 ? -0.08 : 0 } });
-    if (f >= 82 && f < 100) { g.face = [-3.6, 1.9]; g.turn = 1 - tn; if (tn >= 1) g.turn = null; }
-    add(g);
+  const C = {}; const add = (a) => { C[a.id] = a; };
+  // ---------- S1 hook: the owner proud beside the giant sign (also the final frames for the loop)
+  if (f < 92 || f >= 1193) {
+    const fin = f >= 1193;
+    add(stand('own', 'own', OWN0[0], OWN0[1], [OWN0[0] - 3, OWN0[1] - 0.6], { expr: blink(f, 2) && f > 6 && f < 1320 ? 'blink' : (f > 50 && f < 82 ? 'happy' : 'smug'), R: 'thumb', L: 'hip', look: -0.4, tilt: f > 52 && f < 80 ? Math.sin((f - 52) / 28 * Math.PI) * 0.06 : 0 }, { f: fin ? 0 : 0 }));
+    if (fin) { [0, 2, 4, 6].forEach((i, j) => { const sx = HX[i] + [-1.6, 1.4, -1.2, -0.9, 1.5, -1.4, 1.2][i] + 3.2; add(stand('o' + i, NOWN[i], sx, -1.9, [sx - 3, -2.3], { expr: blink(f, i) ? 'blink' : 'smug', R: 'thumb', L: 'hip' }, { f })); }); }
     return C; }
-  // ---------- S2 race (both servers zip around)
-  if (f < 318) { diners(f, C);
-    const g = walker('gina', 'gina', gRace, f, { seed: 3, expr: 'determined', o: { L: 'basket', basketL: true } }); add(g);
-    const t = walker('tony', 'tony', tRace, f, { seed: 4, expr: 'smug', o: { R: 'offer', checkR: true } }); add(t);
+  // ---------- S2 the new guy walks to the truck; boss leans on it
+  if (f < 210) {
+    add(walker('newguy', 'newguy', nWalk, f, { seed: 2, expr: f < 150 ? 'neutral' : 'curious', face: [-4.4, 4.2], o: { L: 'clip', clipboard: true, R: f > 150 ? 'hang' : undefined, stackR: true } }));
+    add(stand('boss', 'boss', -5.1, 3.65, f < 160 ? [-3.5, 4.6] : [-6.6, 2.75], { expr: blink(f, 4) ? 'blink' : (f > 160 ? 'smug' : 'neutral'), R: f > 156 && f < 200 ? 'point' : 'hip', L: 'hip', look: 0.6 }, { f }));
     return C; }
-  // ---------- S3 his system
-  if (f < 457) { diners(f, C, { r4: { all: { expr: f > 400 ? 'neutral' : undefined, look: -0.4 } } });
-    const t = walker('tony', 'tony', tSys, f, { seed: 4, expr: f > 440 ? 'smug' : 'determined', face: [R4[0], R4[1] - 0.5],
-      o: f < 370 ? { R: 'offer', checkR: true } : f < 400 ? { R: 'drop', checkR: f < 388, L: 'offer', chocL: 2 } : f < 438 ? { R: 'drop', chocR: 2, L: 'hip' } : { R: 'raise', chocR: 2, chocK: 1.5, L: 'hip', tilt: 0.06 } });
-    if (f >= 440) t.face = [4.3, 3.2];
-    add(t); return C; }
-  // ---------- S4 she gives one
-  if (f < 513) { diners(f, C, { h3: { all: { expr: f > 476 ? 'happy' : 'curious', look: 0.4 } } });
-    add(walker('gina', 'gina', gOne, f, { seed: 3, expr: 'happy', face: [H3[0], H3[1] - 0.4], o: { L: 'basket', basketL: true, R: f > 466 && f < 490 ? 'offer' : 'hang', chocR: f > 466 && f < 482 ? 1 : 0 } }));
+  // ---------- S3 boss shows him how: knock, sign, SLAM
+  if (f < 321) { const op = doorOpen(f, 256, 266), sl = f >= 296;
+    const b = walker('boss', 'boss', bS3, f, { seed: 4, y: f > 236 ? STOOP : 0, expr: f < 270 ? 'determined' : f < 296 ? 'smug' : (blink(f, 4) ? 'blink' : 'unsure'), face: [S2[0], 21.5], keepFace: f > 246,
+      o: f < 250 ? { L: 'posL', R: 'posR', poster: true, posterY: 30 } : f < 268 ? { R: 'knock', L: 'hang', wj: Math.round(Math.abs(Math.sin((f - 250) / 2.2)) * -18) } : f < 300 ? { L: 'posL', R: 'posR', poster: true, posterY: -46 } : { L: 'posL', R: 'posR', poster: true, posterY: 20, tilt: -0.08 } });
+    b.y = STOOP * ss(238, 248, f); add(b);
+    add(walker('newguy', 'newguy', nS3, f, { seed: 2, expr: f > 298 ? 'unsure' : 'curious', face: [S2[0], 21], o: { L: 'clip', clipboard: true, stackR: true } }));
+    if (f > 258 && !sl) add(stand('d3', 'd3', S2[0] - 0.05, 21.25, [S2[0], 17], { expr: f < 280 ? 'curious' : 'bored', look: 0 }, { y: FLOOR, bias: 0.05, f }));
     return C; }
-  // ---------- S5 counter: he laughs
-  if (f < 607) { const laugh = f < 556; add({ id: 'tony', x: 2.65, z: -5.5, k: 1, face: [3.8, -5.4], hero: true, o: { who: 'tony', expr: laugh ? 'laugh' : 'smug', R: laugh ? 'belly' : 'point', L: laugh ? 'hip' : 'hip', tilt: laugh ? Math.sin(f / 3) * 0.07 : 0.04, bob: laugh ? Math.round(Math.abs(Math.sin(f / 3)) * -6) : 0, look: 1 } });
-    add({ id: 'gina', x: 3.6, z: -5.45, k: 1, face: [2.2, -5.6], hero: true, o: { who: 'gina', expr: blink(f, 3) ? 'blink' : 'unsure', L: 'basket', basketL: true, look: 1, bob: Math.round(Math.sin(f / 20) * 1.5) } });
+  // ---------- S4 two more slams
+  if (f < 361) { const first = f < 341, d = first ? S1d : S0d, who = first ? 'd6' : 'd5', sf = first ? 326 : 346;
+    add(stand('boss', 'boss', d[0] + (first ? -0.7 : 0.7), 20.2, [d[0], 21.5], { expr: f > sf ? 'sad' : 'smug', L: 'posL', R: 'posR', poster: true, posterY: f > sf ? 10 : -40, tilt: f > sf ? -0.06 : 0 }, { y: STOOP, f }));
+    if (f < sf + 3) add(stand('h' + who, who, d[0], 21.25, [d[0], 17], { expr: 'bored' }, { y: FLOOR, bias: 0.05, f }));
     return C; }
-  // ---------- S6 week montage: the two of them zip past in time-lapse
-  if (f < 766) { const q = (f - 607) % 40; if (f < 715) { const u = q / 40; add({ id: 'gina', x: lerp(5.6, 0.6, u), z: -5.0, k: 1, face: [0, -5.0], hero: true, o: { who: 'gina', expr: 'determined', legs: 'walk2', ph: (u * 6) % 1, halfM: 0.2, Af: 'swing', Ab: 'swing', armA: Math.sin(u * 12 * Math.PI) * 0.9, liftPx: 30 } }); }
+  // ---------- S4c aerial: one house in six (owner beside the one sign)
+  if (f < 417) { const d = doorS(5); add(stand('s5o', 'd1', d[0] - 3.0, 18.6, [d[0], 18.2], { expr: 'happy', R: 'thumb' }, { f })); return C; }
+  // ---------- S5 the new guy asks for something tiny
+  if (f < 611) { const op = doorOpen(f, 462, 474);
+    if (f < 586) add(walker('newguy', 'newguy', nS5, f, { seed: 2, y: f > 452 ? STOOP * ss(452, 462, f) : 0, expr: f > 488 ? 'happy' : 'determined', face: [D3[0] - 0.2, -6.2], keepFace: f > 466,
+      o: f < 488 ? { L: 'clip', clipboard: true, stackR: true } : { L: 'clip', clipboard: true, R: 'tiny', tinyR: true }, res: 3 }));
+    else add(walker('newguy', 'newguy', nS5out, f, { seed: 2, y: STOOP * (1 - ss(586, 596, f)), expr: 'happy', o: { L: 'clip', clipboard: true, stackR: true } }));
+    if (f > 466 && f < 586) add(stand('own', 'own', D3[0] - 0.05, -6.15, [D3[0] + 1, -3], { expr: f < 500 ? 'curious' : 'happy', look: 0.4 }, { y: FLOOR, bias: 0.05, f }));
+    if (f >= 586) add(stand('own', 'own', D3[0] + 0.55, -5.15, [D3[0] + 3, -2], { expr: blink(f, 2) ? 'blink' : 'happy', R: 'thumb', L: 'hang' }, { y: STOOP, f }));
+    if (C.newguy && f >= 487 && f < 536) C.newguy.res = 3;
     return C; }
-  // ---------- S7 the move
-  if (f < 1012) { const happy = f > 975; diners(f, C, { t6: { all: { expr: happy ? 'delight' : f > 820 ? 'happy' : 'neutral', look: f > 848 && f < 960 ? 0.7 : 0.4 } } });
-    const tn = f < 920 ? 0 : f < 935 ? s5((f - 920) / 15) : 1;
-    const g = walker('gina', 'gina', g7, f, { seed: 3, expr: f < 812 ? (f > 785 ? 'determined' : 'neutral') : f < 900 ? 'neutral' : f < 960 ? 'determined' : 'happy', face: f < 900 ? T6 : T6,
-      o: { L: 'basket', basketL: true, R: (f > 814 && f < 846) || f > 965 ? 'offer' : f > 940 && f < 966 ? 'raise' : undefined, chocR: (f > 814 && f < 832) || f > 940 && f < 985 ? 1 : 0 } });
-    if (f >= 920 && f < 935) { g.face = [-3.6, 1.9]; g.turn = 1 - tn; }
-    add(g);
-    add({ id: 'tony', x: -0.4, z: -5.2, k: 1, face: [-3, 0], hero: true, o: { who: 'tony', expr: f > 960 ? 'unsure' : 'smug', L: 'hip', R: 'hang', look: 1 } });
+  // ---------- S6 the boss laughs
+  if (f < 729) { const laugh = f < 655;
+    add(stand('boss', 'boss', -5.0, 3.0, [-6.2, 2.6], { expr: laugh ? 'laugh' : f < 695 ? 'smug' : 'determined', R: laugh ? 'belly' : f < 695 ? 'point' : 'tap', L: 'hip', tilt: laugh ? Math.sin(f / 3) * 0.07 : 0.04, bob: laugh ? Math.round(Math.abs(Math.sin(f / 3)) * -6) : 0, look: 1 }, { f }));
+    add(stand('newguy', 'newguy', -6.2, 2.6, [-5.0, 3.0], { expr: blink(f, 2) ? 'blink' : 'unsure', L: 'clip', clipboard: true, R: 'hang', stackR: f > 690, look: 1 }, { f }));
+    if (f > 690) { C.newguy.o.R = 'tiny'; C.newguy.o.tinyR = true; delete C.newguy.o.stackR; }
     return C; }
-  // ---------- S8 same chocolates / food / tables
-  if (f < 1111) { diners(f, C, { h3: { all: { expr: 'happy' } }, r1: { all: { expr: 'neutral' } } }); return C; }
-  // ---------- S9 Friday + end of month
-  if (f < 1258) { const late = f > 1175;
-    { const g = walker('gina', 'gina', gFri, f, { seed: 3, expr: late ? 'happy' : 'delight', face: [3.45, -6.3], o: { L: 'basket', basketL: true, R: f > 1200 ? 'hip' : undefined, look: -0.6 } }); add(g); }
-    add({ id: 'tony', x: 2.52, z: -5.45, k: 1, face: [2.85, -6.3], hero: true, o: { who: 'tony', expr: blink(f, 4) ? 'blink' : 'sad', L: 'hang', R: 'hang', tilt: -0.08, look: 0.5 } });
+  // ---------- S7 people take it
+  if (f < 766) { const d = doorN(4);
+    add(stand('newguy', 'newguy', d[0] - 0.55, -4.95, [d[0], -7], { expr: 'happy', L: 'clip', clipboard: true, R: f < 745 ? 'tiny' : 'hang', tinyR: f < 745 }, { y: STOOP, f }));
+    add(stand('o4', 'd2', d[0] + 0.15, -5.25, [d[0] - 2, -4], { expr: f > 745 ? 'delight' : 'happy', R: f > 745 ? 'show' : 'hang', tinyR: f > 745 }, { y: STOOP, f }));
     return C; }
-  // ---------- S10 more chocolate
-  if (f < 1373) { const bored = f > 1300; diners(f, C, { r1: { all: { expr: f > 1345 ? 'bored' : bored ? 'unsure' : 'neutral', look: 0.6 } } });
-    add({ id: 'tony', x: 1.55, z: -2.15, k: 1, face: [R1[0], R1[1] - 0.5], hero: true, o: { who: 'tony', expr: f > 1345 ? 'sad' : 'determined', R: f > 1294 && f < 1318 ? 'drop' : f > 1318 && f < 1345 ? 'offer' : 'hang', chocR: f > 1294 && f < 1310 ? 3 : 0, fancyR: f > 1318 && f < 1345, L: f > 1345 ? 'hang' : 'hip', tilt: f > 1345 ? -0.1 : 0, bob: f > 1345 ? 6 : 0 } });
+  if (f < 811) { [0, 1, 2, 3, 4, 5, 6].forEach((i) => { const d = doorN(i); add(stand('o' + i, NOWN[i], d[0] + 1.3, 0.85 + (i % 2) * 0.35, [d[0] + 3, 3], { expr: blink(f, i) ? 'blink' : 'happy', R: 'show', tinyR: true, L: i % 2 ? 'hip' : 'hang' }, { f })); }); return C; }
+  // ---------- S8 two weeks later: the boss at the new guy's doors
+  if (f < 936) { const op = doorOpen(f, 890, 900);
+    add(walker('boss', 'boss', bS8, f, { seed: 4, y: f > 872 ? STOOP * ss(872, 882, f) : 0, expr: f < 900 ? 'determined' : 'smug', face: [D3[0] - 0.2, -6.2], keepFace: f > 880,
+      o: f < 876 ? { L: 'posL', R: 'posR', poster: true, posterY: 30 } : f < 896 ? { R: 'knock', L: 'hang', wj: Math.round(Math.abs(Math.sin((f - 876) / 2.2)) * -18) } : { L: 'posL', R: 'posR', poster: true, posterY: -46 } }));
+    if (f > 892) add(stand('own', 'own', D3[0] - 0.05, -6.15, [D3[0] + 1, -3], { expr: f < 915 ? 'curious' : 'neutral', look: 0.4 }, { y: FLOOR, bias: 0.05, f }));
     return C; }
-  // ---------- S11 You see
-  if (f < 1626) { const heart = f > 1561; diners(f, C, { t6: { all: { expr: heart ? 'delight' : f > 1545 ? 'happy' : 'neutral', o: heart ? { R: 'heart' } : {} } }, r1: { all: { expr: 'bored' } }, r2: { all: { expr: 'bored' } }, r3: { all: { expr: 'bored' } }, r4: { all: { expr: 'bored' } }, r5: { all: { expr: 'bored' } }, r6: { all: { expr: 'bored' } } });
-    const g = walker('gina', 'gina', gYou, f, { seed: 3, expr: 'happy', face: T6, o: { L: 'basket', basketL: true, R: f > 1556 ? 'offer' : undefined, chocR: f > 1546 && f < 1575 ? 1 : 0 } }); add(g);
+  // ---------- S9 three out of four say yes
+  if (f < 991) {
+    add(stand('boss', 'boss', D3[0] + 0.75, -5.0, [D3[0] - 0.2, -6.2], { expr: f > 958 ? 'scared' : 'smug', L: 'posL', R: 'posR', poster: true, posterY: f > 958 ? -10 : -46 }, { y: STOOP, f }));
+    add(stand('own', 'own', D3[0] - 0.05, -6.15, [D3[0] + 1, -3], { expr: blink(f, 2) ? 'blink' : 'delight', R: f > 946 ? 'thumb' : 'hang', look: 0.4 }, { y: FLOOR, bias: 0.05, f }));
     return C; }
-  // ---------- S12 the favor / tip line
-  if (f < 1740) { diners(f, C, { t6: { 0: { expr: f < 1668 ? 'unsure' : 'determined', look: 0.3, o: { R: 'pen', wj: Math.round(Math.sin(f) * 6) } }, 1: { expr: 'happy', look: -0.8 } } }); return C; }
-  // ---------- S13 scientists
-  if (f < 1868) { diners(f, C, { t6: { all: { expr: f > 1790 ? 'delight' : 'happy' } } });
-    add({ id: 'doc', x: -6.2, z: 4.05, k: 1, face: [-4, 1.5], hero: true, o: { who: 'doc', expr: blink(f, 6) ? 'blink' : 'curious', L: 'clip', R: 'writeF', clipboard: true, pencil: true, wj: Math.round(Math.sin(f / 2) * 8), look: 1 } });
-    if (f < 1820) add(walker('gina', 'gina', gSci, f, { seed: 3, expr: 'happy', face: T6, o: { L: 'basket', basketL: true, R: f > 1792 ? 'offer' : undefined, chocR: f > 1785 && f < 1805 ? 1 : 0 } }));
-    else add({ id: 'gina', x: 3.88, z: -5.55, k: 1, face: [3.45, -6.3], hero: true, o: { who: 'gina', expr: blink(f, 3) ? 'blink' : 'delight', L: 'basket', basketL: true, R: 'hip', look: -0.7 } });
+  // ---------- S10 you see: he is the kind of guy who does this sort of thing
+  { const proud = f > 1060;
+    add(stand('own', 'own', 2.15, -4.7, proud ? [5, -1] : [1.95, -7], { expr: blink(f, 2) ? 'blink' : f < 1060 ? 'happy' : f < 1150 ? 'smug' : 'determined', L: proud ? 'hip' : 'hang', R: f > 1158 ? 'thumb' : proud ? 'hip' : 'hang', look: proud ? 0.2 : -0.6, tilt: proud ? -0.05 : 0.03, bob: proud ? -4 : 0 }, { f }));
     return C; }
-  // ---------- S14 his last night (mirror of the hook)
-  diners(f, C, { r3: { all: f > 1966 ? { expr: 'curious', look: -0.4 } : { look: -0.3 } } });
-  { const tn = f < 1962 ? 0 : f < 1976 ? s5((f - 1962) / 14) : 1;
-    const t = walker('tony', 'tony', tHook, f, { seed: 4, expr: f < 1938 ? 'neutral' : f < 1962 ? 'curious' : 'determined', face: tn < 0.5 ? [5, 6] : R3, keepFace: f > 1962,
-      o: { R: f > 1966 ? 'raise' : undefined, chocR: f > 1966 ? 1 : 0, L: f > 1940 ? 'hip' : undefined } });
-    if (f >= 1962 && f < 1976) { t.face = [R3[0], R3[1]]; t.turn = 1 - tn; }
-    add(t); }
-  return C;
 }
 
-// ================= world state
-const DAYS = ['MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT', 'SUN'];
+// ================= world state: doors, giant signs (0..1 grow), window signs
+const NS = ['n0', 'n1', 'n2', 'n3', 'n4', 'n5', 'n6'];
 export function worldAt(f) {
-  const w = { choc: {}, checks: {}, jars: { his: 0, his2: 0, hers: 0.02 }, jarScale: { his2: 0 }, jarThin: {}, jarWob: {}, day: f >= 1258 ? '31' : 'MON', flip: 0, spill: 0, fancy: 0, door: 0, slip: -1 };
-  // place settings: hers get one (and a second after the comeback), his get two
-  const base = (hersN) => { for (const k of ['t6', 'h2', 'h3', 'h4', 'm1']) w.choc[k] = hersN; for (const k of ['r1', 'r2', 'r3', 'r4', 'r5', 'r6']) w.choc[k] = 2; };
-  if (f < 147) { base(1); w.choc.t6 = f > 118 ? 2 : 1; w.choc.r4 = 2; w.jars = { his: 0.3, his2: 0, hers: 0.25 }; return w; }
-  if (f < 318) { base(0); w.choc.r4 = 0; w.choc.h3 = 0; w.jars = { his: 0.02, his2: 0, hers: 0.02 }; w.door = Math.max(0, Math.sin((f - 200) / 18)) * (f > 200 && f < 260 ? 1 : 0); return w; }
-  if (f < 457) { base(0); w.choc.r4 = f > 405 ? 2 : f > 398 ? 1 : 0; w.checks.r4 = f > 386; w.choc.h3 = 0; return w; }
-  if (f < 513) { base(0); w.choc.h3 = f > 470 ? 1 : 0; return w; }
-  if (f < 607) { w.jars = { his: 0.12, his2: 0, hers: 0.06 }; return w; }
-  if (f < 766) { const d = cl(Math.floor((f - 612) / 13), 0, 6); w.day = DAYS[d]; w.flip = f < 700 ? ((f - 612) % 13) / 13 : 0; if (f >= 700) w.day = 'SUN';
-    w.jars.his = cl(ss(612, 688, f), 0, 1) * 1.0; w.jarScale.his2 = back((f - 690) / 12) * (f >= 690 ? 1 : 0); w.jars.his2 = ss(700, 745, f) * 0.55;
-    w.jars.hers = 0.02; w.jarThin.hers = f < 740 ? 1 : lerp(1, 0.52, back((f - 740) / 10)); w.jarWob.hers = f > 740 ? Math.sin((f - 740) / 2.2) * 0.05 * Math.exp(-(f - 740) / 12) : 0; w.clock = (f - 607) / 20; return w; }
-  if (f < 1012) { base(1); w.choc.t6 = f > 818 ? (f > 975 ? 2 : 1) : 0; w.door = f > 900 && f < 930 ? 0.25 * Math.sin((f - 900) / 30 * Math.PI) : 0; return w; }
-  if (f < 1111) { base(2); w.choc.h3 = 2; w.choc.r1 = 2; return w; }
-  if (f < 1258) { const monthDay = f < 1175 ? null : 5 + Math.floor((f - 1175) / 3.2); w.day = monthDay ? String(Math.min(31, monthDay)) : 'FRI'; w.ring = f < 1175 && f > 1124; w.flip = monthDay && monthDay < 31 ? ((f - 1175) % 3.2) / 3.2 : 0;
-    w.jars = { his: 0.45, his2: 0.15, hers: Math.min(1.02, 0.3 + ss(1128, 1150, f)) }; w.jarScale.his2 = 1; w.spill = f < 1140 ? 0 : Math.min(40, (f - 1140) * 0.9); return w; }
-  if (f < 1373) { base(2); w.choc.r1 = f > 1300 ? 3 : 2; w.fancy = f > 1320 ? back((f - 1320) / 8) : 0; return w; }
-  if (f < 1626) { base(2); w.choc.t6 = f > 1548 ? 2 : 1; w.spot = f > 1505 ? { x: TABLES.t6[0], z: TABLES.t6[1], i: 26 * ss(1505, 1560, f) } : null; return w; }
-  if (f < 1740) { base(2); w.choc.t6 = 2; w.slip = f < 1676 ? -1 : ss(1688, 1730, f); w.checks.t6 = f < 1676; return w; }
-  if (f < 1868) { base(2); w.choc.t6 = f > 1790 ? 2 : 1; w.jars = { his: 0.4, his2: 0.15, hers: 1.02 }; w.jarScale.his2 = 1; w.spill = 40; return w; }
-  base(1); w.choc.r3 = f > 1972 ? 3 : 2; return w;
+  const w = { doors: {}, signs: {}, win: {} };
+  const hook = f < 92 || f >= 1193;
+  if (hook) { w.signs.n3 = 1; w.win.n3 = true; }
+  if (f >= 1193) { for (const k of ['n0', 'n2', 'n4', 'n6']) w.win[k] = true; w.win.n1 = w.win.n5 = true;
+    const pop = { n2: 1206, n4: 1214, n0: 1224, n6: 1232 }; for (const [k, t0] of Object.entries(pop)) w.signs[k] = back((f - t0) / 12) * (f >= t0 ? 1 : 0); w.signs.n3 = 1; }
+  if (f >= 210 && f < 321) { const o = doorOpen(f, 256, 266), c = f >= 296 ? 1 - cl((f - 296) / 4) : 1; w.doors.s2 = o * c * 0.9; }
+  if (f >= 321 && f < 361) { const first = f < 341, sf = first ? 326 : 346, k = first ? 's1' : 's0'; w.doors[k] = f < sf ? 0.9 : 0.9 * (1 - cl((f - sf) / 4)); }
+  if (f >= 361 && f < 417) { w.signs.s5 = back((f - 382) / 12) * (f >= 382 ? 1 : 0); }
+  if (f >= 417 && f < 611) { w.doors.n3 = doorOpen(f, 462, 474) * (f < 586 ? 0.9 : 0.9 * (1 - cl((f - 586) / 8))); w.win.n3 = f >= 536; }
+  if (f >= 729 && f < 766) { w.doors.n4 = 0.9; w.win.n4 = f > 750; }
+  if (f >= 766 && f < 811) { for (const k of NS) w.win[k] = true; for (const k of ['n0', 'n1', 'n2', 'n4', 'n5', 'n6']) w.doors[k] = 0.9; }
+  if (f >= 811 && f < 991) { for (const k of NS) w.win[k] = true; w.doors.n3 = f < 936 ? doorOpen(f, 890, 900) * 0.9 : 0.9; }
+  if (f >= 991 && f < 1193) { for (const k of NS) w.win[k] = true; }
+  return w;
 }
 
-// ================= grade: warm night interior; the explanation dims the room and lifts a warm spot on table six
+// ================= grade
 export function gradeAt(f) {
-  if (f >= 1373 && f < 1626) { const dim = ss(1373, 1400, f) * (1 - ss(1600, 1626, f)); return { light: 1 - 0.55 * dim, prac: 1 - 0.4 * dim, winK: 1 + dim, cardTint: dim > 0.5 && !(f > 1540) ? '#d8dcf0' : '#fff1e2', filter: `saturate(${1 - 0.15 * dim})` }; }
-  if (f >= 607 && f < 766) return { cardTint: '#fff1e2', filter: 'saturate(1.05)' };
-  return { cardTint: '#fff1e2' };
+  if (f >= 1054 && f < 1192) { const k = ss(1054, 1090, f) * (1 - ss(1170, 1192, f)); return { cardTint: '#fff4e2', light: 1 + 0.08 * k, filter: `saturate(${1 + 0.08 * k}) sepia(${0.08 * k})` }; }
+  return { cardTint: '#fff6ea' };
 }
-// time jumps get a soft white flash
-const FL = [607, 766, 1111, 1373, 1868];
+const FL = [811];
 export const FLASH = (f) => { let v = 0; for (const c of FL) { const d = f - c; if (d >= -2 && d < 6) v = Math.max(v, d < 0 ? 0.5 : 0.8 * (1 - d / 6)); } return v; };
-// small one-word captions (Rick-style)
 const W = (f0, f1, text, o = {}) => ({ f0, f1, text, ...o });
-export const CAPS = [W(0, 56, 'table six'), W(58, 80, 'stops'), W(82, 106, 'turns back'), W(107, 145, 'one more'), W(281, 316, 'tip jar'), W(318, 368, 'system'), W(441, 456, 'two!'), W(461, 490, 'one'), W(493, 511, 'just one'),
-  W(517, 557, 'one chocolate?'), W(610, 642, 'a week'), W(699, 720, 'second jar'), W(743, 762, 'diet'), W(768, 812, 'strange'), W(896, 922, 'stops'), W(923, 940, 'turns'), W(941, 962, 'comes back'), W(980, 1008, 'another one'),
-  W(1016, 1054, 'same'), W(1058, 1079, 'same food'), W(1082, 1108, 'same tables'), W(1122, 1172, 'friday'), W(1193, 1254, 'every night'), W(1298, 1318, 'three'), W(1322, 1342, 'fancy'), W(1347, 1370, 'nothing'),
-  W(1450, 1468, 'the rule'), W(1599, 1622, 'just for them'), W(1645, 1668, 'owing'), W(1680, 1702, 'pay it back'), W(1715, 1738, 'tip line'), W(1753, 1800, 'scientists'), W(1832, 1866, 'won'), W(1938, 1960, 'stops'), W(1962, 1992, 'turns back')];
+export const CAPS = [W(0, 50, 'hidden'), W(52, 82, 'yes'), W(86, 132, 'one job'), W(134, 204, 'giant signs'), W(212, 249, 'his boss'), W(252, 268, 'knock'), W(270, 294, 'the sign'), W(297, 318, 'slam'), W(322, 339, 'slam'), W(342, 359, 'slam'),
+  W(362, 414, '1 in 6'), W(420, 484, 'tiny'), W(488, 536, '3 inches'), W(539, 580, 'safe driver'), W(583, 608, 'window'), W(613, 654, 'a sticker?'), W(657, 694, 'billboards'), W(698, 727, 'stamps'),
+  W(733, 764, 'easy yes'), W(767, 808, 'safe driving'), W(814, 845, 'two weeks later'), W(846, 897, 'his doors'), W(899, 935, 'same sign'), W(943, 986, '3 out of 4'), W(992, 1052, 'little sign'), W(1054, 1110, 'himself'),
+  W(1111, 1152, 'that kind of guy'), W(1156, 1192, 'yes'), W(1197, 1266, 'whole street'), W(1268, 1316, 'proud')];

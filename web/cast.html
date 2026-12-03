@@ -1,9 +1,0 @@
-<!doctype html><html><body style="margin:0"><canvas id="c" width="3000" height="1500"></canvas>
-<script type="module">
-import { person } from './people.js';
-const c = document.getElementById('c'), g = c.getContext('2d'); g.fillStyle = '#e8d2b4'; g.fillRect(0, 0, 3000, 1500);
-const L = [['gina', { expr: 'determined', R: 'raise', L: 'basket', chocR: 1, basketL: true }], ['gina', { expr: 'delight', R: 'offer', chocR: 1, facing: 0.6 }], ['tony', { expr: 'laugh', R: 'two', L: 'hang', tilt: 0.1 }], ['tony', { expr: 'smug', R: 'drop', chocR: 2, checkL: true, L: 'offer' }], ['tony', { expr: 'sad', R: 'offer', fancyR: true }],
-  ['d1', { expr: 'delight' }], ['d2', { expr: 'happy', R: 'heart' }], ['d3', { expr: 'neutral', R: 'pen' }], ['d4', { expr: 'bored' }], ['d5', { expr: 'curious' }], ['d6', { expr: 'unsure' }]];
-L.forEach(([w, o], i) => person(g, 160 + (i % 6) * 480, i < 6 ? 720 : 1460, { who: w, clean: true, ...o }));
-window.ready = true;
-</script></body></html>

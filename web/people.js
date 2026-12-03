@@ -1,4 +1,4 @@
-import { chocolate, basket, checkFolder, clipboard, pencil, pen, giftBox } from './props.js';
+import { chocolate, basket, checkFolder, clipboard, pencil, pen, giftBox, tinySign, tinyStack, posterBoard } from './props.js';
 // Original cast for "The Smoke Room". Rick-family proportions (big white round head, small egg body, black stick limbs),
 // own identity per character. person(g, cx, gy, o) draws on a 2D canvas with the soles at gy.
 const OL = '#241726', INK = '#241726';
@@ -108,6 +108,10 @@ function rkOutfit(g, C, bx, by, hipY, bodyW, f) {
 }
 
 export const CAST = {
+  newguy: { rk: '#4a9ad8', hs: [0.04, 1.4, 0.04, 2.2], hat: 'none', hair: 'curlytop', hairCol: '#7a4420', hairHi: '#b06a34', top: 'plain', c1: '#4a9ad8', c2: '#4a9ad8', pants: '#3e4a5e', shoe: '#2a2226', collar: 'turtle', rkBtn: '#f6f2e6' },
+  boss: { rk: '#e0602a', hs: [0.05, 0.9, 0.04, 2.4], hat: 'none', hair: 'slick', hairCol: '#16121a', hairHi: '#4a4660', top: 'plain', c1: '#e0602a', c2: '#e0602a', pants: '#2a2630', shoe: '#141014', stache: true, stacheCol: '#16121a' },
+  own: { rk: '#3a7a4a', hs: [0.06, 1.2, 0.03, 0.2], hat: 'none', hair: 'curlytop', hairCol: '#3a2418', hairHi: '#5a3a24', top: 'cardigan', c1: '#3a7a4a', c2: '#f4efe4', pants: '#5a4634', shoe: '#2b2b2b', glasses: true },
+
   gina: { hband: '#2a6a46', rk: '#2f8a5a', rkBadge: '#f2c84a', hs: [0.035, 2.0, 0.03, 1.1], hat: 'none', hair: 'bun', hairCol: '#4a2414', hairHi: '#7a3e22', top: 'server', vest: '#2f6b4a', apron: '#f4efe6', bow: null, c1: '#ffffff', c2: '#fbf8f2', pants: '#26222a', shoe: '#2a2226', lashes: true, earring: '#f2c84a' },
   tony: { rk: '#26232e', rkCollar: '#ffffff', rkBadge: '#c42a2a', hs: [0.05, 0.9, 0.04, 2.4], hat: 'none', hair: 'slick', hairCol: '#16121a', hairHi: '#4a4660', top: 'server', vest: '#1e1a24', apron: null, bow: '#c42a2a', c1: '#ffffff', c2: '#fbf8f2', pants: '#1e1a24', shoe: '#141014', stache: true, stacheCol: '#16121a', thin: true, towel: true },
   d1: { rk: '#3a6ac8', hs: [0.04, 1.4, 0.04, 2.2], hat: 'none', hair: 'curlytop', hairCol: '#c8742a', hairHi: '#e8a050', top: 'plain', c1: '#5a7ac8', c2: '#5a7ac8', jacket: '#d8b070', lapel: '#b08848', pants: '#3e4a5e', shoe: '#2a2226', collar: 'turtle' },
@@ -130,7 +134,7 @@ export function person(g, cx, gy, o = {}) {
   const C = { ...CAST[o.who || 'benny'], ...(o.style || {}) };
   const ex = o.expr || 'neutral', f = o.facing || 0, sit = !!o.sit, look = o.look || 0, lookY = o.lookY || 0;
   const HK = o.headK ?? (o.rk ? 1.06 : 1.0);
-  CLEAN = !!o.clean; const RK = !!o.rk; const LIMB = RK ? 8 : CLEAN ? 8.5 : 13, HAND = RK ? 12.5 : CLEAN ? 10 : 13;
+  CLEAN = !!o.clean; const RK = !!o.rk; const LIMB = RK ? 10.5 : CLEAN ? 8.5 : 13, HAND = RK ? 14 : CLEAN ? 10 : 13;
   const R = 120, LW = RK ? 7.5 : CLEAN ? 6 : 9, bodyH = RK ? 290 : 240, bodyW = RK ? (C.thin ? 76 : 82) : C.thin ? 82 : 92, HX = RK ? 1.07 : 1.0, HY = RK ? 0.97 : 1.0;
   const LEG = o.legLen ?? (RK ? 250 : 290), LK = LEG / 150; // long thin Rick-style legs
   const legL = sit ? 0 : LEG, hipY0 = gy - legL - 8; let hipY = sit ? gy - (o.seat || 252) : hipY0 + (o.dip || 0);
@@ -162,7 +166,7 @@ export function person(g, cx, gy, o = {}) {
     for (const s of [-1, 1]) { const hx2 = bx + s * 22; if (d) { const kx = hx2 + 165 * d; path(g, [[hx2, hipY], [kx, hipY + 4], [kx + 6 * d, gy - 8]], 13, INK); shoe(kx + 6 * d, gy - 2, d); }
       else { const kx = hx2 + s * 12, ky = hipY + 26; ell(g, kx, ky, 26, 20, C.pants, LW, OL); ell(g, kx - 6, ky - 6, 10, 6, 'rgba(255,255,255,0.12)'); path(g, [[kx + s * 2, ky + 16], [kx + s * 6, gy - 8]], 13, INK); shoe(kx + s * 6, gy - 2, s); } } }
   // arms
-  const FRONT = new Set(['offer', 'raise', 'heart', 'basket', 'two', 'drop', 'pen', 'belly', 'mouth', 'eyes', 'wave', 'clip', 'writeF', 'lapL', 'lapW', 'mapL', 'mapR', 'tap']);
+  const FRONT = new Set(['offer', 'raise', 'heart', 'basket', 'two', 'drop', 'pen', 'belly', 'mouth', 'eyes', 'wave', 'clip', 'writeF', 'lapL', 'lapW', 'mapL', 'mapR', 'tap', 'posL', 'posR', 'knock', 'thumb', 'tiny', 'show']);
   const sx0 = (s) => bx + s * (bodyW * 0.8 - 6), sy = by + 46, wj = o.wj || 0;
   const armPts = (s, kind) => { const sx = sx0(s);
     switch (kind) {
@@ -195,6 +199,12 @@ export function person(g, cx, gy, o = {}) {
       case 'drop': return [[sx, sy], [sx + s * 54, sy + 54], [sx + s * 104, sy + 112]];
       case 'belly': return [[sx, sy], [sx + s * 52, sy + 64], [bx + s * 28, sy + 118]];
       case 'pen': return [[sx, sy], [sx + s * 30, sy + 70], [bx + s * 6, sy + 96 + wj * 0.2]];
+      case 'posL': return [[sx, sy], [sx - 34, sy + 52], [bx + f * 40 - 108, sy + 44 + (o.posterY || 0)]];
+      case 'posR': return [[sx, sy], [sx + 34, sy + 52], [bx + f * 40 + 108, sy + 44 + (o.posterY || 0)]];
+      case 'knock': return [[sx, sy], [sx + s * 58, sy + 6], [sx + s * 104, sy - 54 + wj]];
+      case 'thumb': return [[sx, sy], [sx + s * 50, sy + 40], [sx + s * 86, sy - 20]];
+      case 'tiny': return [[sx, sy], [sx + s * 50, sy + 34], [sx + s * 104, sy - 6]];
+      case 'show': return [[sx, sy], [sx + s * 64, sy - 10], [sx + s * 112, sy - 92]];
       case 'door': return [[sx, sy], [sx + s * 60, sy + 10], [sx + s * 126, sy + 4]];
       default: return [[sx, sy], [sx + s * 30, sy + 64], [sx + s * 32, sy + 138]];
     } };
@@ -383,6 +393,12 @@ export function person(g, cx, gy, o = {}) {
     for (const s of [-1, 1]) if (kinds[s] === 'mapL' || kinds[s] === 'mapR') { const h = hands[s < 0 ? 'L' : 'R']; ell(g, h[0], h[1], 13, 13, INK); } }
   if (o.pencil && hands.R) { const h = hands.R; pencil(g, [h[0] - 8, h[1] + 8], [h[0] + 32, h[1] - 38]); }
   if (o.clipboard && hands.L) { const h = hands.L; clipboard(g, h[0] + 30, h[1] - 40, -0.12); }
+  if (o.poster && hands.L && hands.R) { posterBoard(g, bx + f * 40, sy + 44 + (o.posterY || 0), o.posterRot || 0); for (const h of [hands.L, hands.R]) { ell(g, h[0], h[1], HAND, HAND, INK); path(g, [[h[0] - 4, h[1] - 6], [h[0] + 2, h[1] - 14]], 6, INK); } }
+  for (const sd of ['L', 'R']) { const h = hands[sd]; if (!h) continue; const k = kinds[sd === 'L' ? -1 : 1];
+    if (o['tiny' + sd]) { tinySign(g, h[0] + (sd === 'R' ? 10 : -10), h[1] - 30, sd === 'R' ? 0.08 : -0.08, o.tinyK || 1); ell(g, h[0], h[1] - 4, HAND, HAND, INK); path(g, [[h[0] - 2, h[1] - 8], [h[0] + (sd === 'R' ? 6 : -6), h[1] - 22]], 7, INK); }
+    if (o['stack' + sd]) { tinyStack(g, h[0], h[1] - 26, 4); ell(g, h[0], h[1] - 2, HAND, HAND, INK); path(g, [[h[0], h[1] - 6], [h[0] + 7, h[1] - 18]], 7, INK); }
+    if (k === 'thumb') { const [x, y] = h; ell(g, x, y + 2, HAND + 3, HAND + 1, INK); path(g, [[x - 2, y - 8], [x - 4, y - 34]], 10, INK); ell(g, x - 4, y - 34, 6, 6, INK); }
+    if (k === 'knock') { const [x, y] = h; ell(g, x, y, HAND + 3, HAND + 2, INK); } }
   const choc = (x, y, rot = 0, sc = 1) => chocolate(g, x, y, rot, sc, C.chocBand || '#6a2a1a', Math.round(x * 7 + y * 3));
 
   for (const sd of ['L', 'R']) { const h = hands[sd]; if (!h) continue; const n = o['choc' + sd] || 0, up = (kinds[sd === 'L' ? -1 : 1] === 'raise' || kinds[sd === 'L' ? -1 : 1] === 'two') ? -1 : 1;
