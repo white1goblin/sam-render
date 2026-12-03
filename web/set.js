@@ -171,7 +171,10 @@ export async function buildSet(S) {
     const wx = ddx > 0 ? -1.5 : 1.5; win(wx, 1.8, 1.4, 1.35, (south ? 's' : 'n') + i);
     const wx2 = ddx > 0 ? ddx - 2.3 : ddx + 2.3; if (Math.abs(wx2 - wx) > 1.8 && Math.abs(wx2) < W / 2 - 0.5) win(wx2, 1.8, 0.9, 1.2);
     if (s.two) { win(-2.2, 4.2, 1.2, 1.2); win(0.2, 4.2, 1.2, 1.2); win(2.5, 4.2, 1.0, 1.2); }
-    const fb = box(1.5, 0.22, 0.26, M({ color: '#a86a3a', roughness: 0.8 }), wx, 1.0, 0.18, G);
+    const fb = box(1.5, 0.22, 0.26, pbr('brown_planks_03', 1.2, 0.25, { color: new THREE.Color('#e0a070') }), wx, 1.0, 0.18, G);
+    { const lg = new THREE.Mesh(new THREE.SphereGeometry(0.07, 8, 6), M({ color: '#3a7a2a', roughness: 0.8 })); const fc = [M({ color: '#ff4a6a', roughness: 0.5 }), M({ color: '#ffd23a', roughness: 0.5 }), M({ color: '#ffffff', roughness: 0.5 }), M({ color: '#b05aff', roughness: 0.5 })];
+      for (let k = 0; k < 10; k++) { const l = lg.clone(); l.position.set(wx - 0.65 + k * 0.145, 1.14 + prand() * 0.04, 0.18 + (prand() - 0.5) * 0.12); l.scale.set(1.2, 0.8, 1); l.castShadow = true; G.add(l); }
+      for (let k = 0; k < 16; k++) { const fl = new THREE.Mesh(new THREE.SphereGeometry(0.035, 8, 6), fc[k % 4]); fl.position.set(wx - 0.68 + prand() * 1.36, 1.19 + prand() * 0.06, 0.18 + (prand() - 0.5) * 0.16); fl.castShadow = true; G.add(fl); } }
     // garage
     if (s.garage) { const gx = ddx > 0 ? -W / 2 - 1.7 : W / 2 + 1.7; const gb = new THREE.Mesh(new THREE.BoxGeometry(3.4, 2.7, 6), [sidM[si](6, 2.7), sidM[si](6, 2.7), trimM, trimM, sidM[si](3.4, 2.7), sidM[si](3.4, 2.7)]); gb.position.set(gx, 1.35 + 0.1, -3.6); gb.castShadow = gb.receiveShadow = true; G.add(gb);
       const gdT = tex(256, 256, (g, w, h) => { g.fillStyle = '#f4f0e6'; g.fillRect(0, 0, w, h); for (let k = 0; k < 4; k++) { g.fillStyle = 'rgba(0,0,0,0.25)'; g.fillRect(0, k * 64 + 60, w, 4); g.fillStyle = 'rgba(255,255,255,0.4)'; g.fillRect(0, k * 64 + 64, w, 2); } noiseLayer(g, w, h, 12, 0.1); });
@@ -190,7 +193,7 @@ export async function buildSet(S) {
     const s = STY[(i + (south ? 3 : 0)) % 7]; if (s.garage) { const gx = x0 + (DOOR_DX[i] > 0 ? -1 : 1) * sg * (7.6 / 2 + 1.7); const L2 = Math.abs(zB - (z0 + sg * 0.6)); const d = new THREE.Mesh(new THREE.BoxGeometry(3, 0.04, L2), drvM); d.position.set(gx, 0.021, (zB + z0 + sg * 0.6) / 2); d.receiveShadow = true; S.add(d); }
     // foundation shrubs + flowers
     for (let k = 0; k < 4; k++) { const bx = x0 + (-3.2 + k * 2.1) * sg; if (Math.abs(bx - (x0 + ddx)) < 1.1) continue; bush(bx, z0 + sg * 0.55, 0.9 + prand() * 0.3, k % 4); for (let q = 0; q < 10; q++) flower(bx + (prand() - 0.5) * 0.9, 0.3 + prand() * 0.4, z0 + sg * (0.4 + prand() * 0.4)); }
-    mailbox(x0 + ddx + 0.9 * sg, south ? 13.3 : 1.7, south ? Math.PI : 0, ['#2a2e3a', '#b8402a', '#2a5a8a', '#f2f0e8'][i % 4]);
+    if (south || i < 4) mailbox(x0 + ddx + 0.9 * sg, south ? 13.3 : 1.7, south ? Math.PI : 0, ['#2a2e3a', '#b8402a', '#2a5a8a', '#f2f0e8'][i % 4]);
     // low hedge between lots
     if (i < HX.length - 1) { const hx = x0 + 4.5; box(0.5, 0.6, 5.5, M({ color: '#1f3a14', roughness: 1 }), hx, 0.3, z0 + sg * 3.6); const H = new THREE.InstancedMesh(cardG, cardMats[i % 4], 90); for (let q = 0; q < 90; q++) { dm.position.set(hx + (prand() - 0.5) * 0.6, 0.15 + prand() * 0.55, z0 + sg * (0.9 + prand() * 5.4)); dm.rotation.set(prand() * 6.28, prand() * 6.28, prand() * 6.28); dm.scale.setScalar(0.5 + prand() * 0.3); dm.updateMatrix(); H.setMatrixAt(q, dm.matrix); } H.castShadow = H.receiveShadow = true; H.customDepthMaterial = cardDepth[i % 4]; S.add(H); }
   }

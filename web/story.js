@@ -56,10 +56,11 @@ const SH = [
   { f0: 536, span: 8, keys: [[536, [1.92, 1.56, -5.38], [1.88, 1.54, -6.05], 30], [560, [1.98, 1.57, -5.2], [1.86, 1.53, -6.05], 32], [584, [2.4, 1.55, -4.2], [1.3, 1.45, -6.0], 40], [610, [2.9, 1.5, -0.9], [-0.4, 1.45, -5.4], 48]] },
   { f0: 611, span: 9, keys: [[611, [-5.5, 0.6, -2.5], [-5.6, 1.5, 3.0], 42], [660, [-5.9, 0.62, -2.7], [-5.6, 1.5, 3.0], 42], [700, [-6.6, 0.64, -2.6], [-5.6, 1.5, 3.0], 41], [728, [-7.2, 0.66, -2.4], [-5.6, 1.5, 3.0], 40]] },
   { f0: 729, span: 8, keys: [[729, [13.4, 1.4, -1.4], [10.0, 1.25, -5.3], 42], [765, [13.0, 1.42, -1.7], [10.0, 1.28, -5.3], 40]] },
-  { f0: 766, span: 16, keys: [[766, [16.5, 1.55, 2.7], [-8, 0.9, 0.0], 30], [810, [15.0, 1.6, 2.6], [-8, 0.9, 0.0], 28]] },
+  { f0: 766, span: 8, keys: [[766, [doorN(2)[0] + 3.1, 1.4, -1.2], [doorN(2)[0] - 0.4, 1.25, -5.3], 42], [787, [doorN(2)[0] + 2.8, 1.42, -1.5], [doorN(2)[0] - 0.4, 1.28, -5.3], 40]] },
+  { f0: 788, span: 8, keys: [[788, [doorN(5)[0] - 3.3, 1.3, -1.0], [doorN(5)[0] + 0.1, 1.3, -5.3], 42], [810, [doorN(5)[0] - 3.0, 1.35, -1.3], [doorN(5)[0] + 0.1, 1.32, -5.3], 40]] },
   { f0: 811, span: 10, keys: [[811, [4.6, 1.5, 2.6], [0.4, 2.2, -5.6], 46], [846, [4.2, 1.35, 1.6], [0.2, 1.8, -5.6], 44], [884, [-2.4, 1.4, -0.9], [-0.3, 1.4, -5.4], 42], [935, [-2.5, 1.45, -1.2], [-0.25, 1.4, -5.5], 40]] },
   { f0: 936, span: 7, keys: [[936, [-2.5, 1.45, -1.4], [-0.5, 1.4, -5.5], 40], [966, [-2.4, 1.45, -1.7], [-0.5, 1.42, -5.5], 39], [990, [-2.35, 1.45, -1.8], [-0.5, 1.42, -5.5], 39]] },
-  { f0: 991, span: 7, keys: [[991, [2.0, 1.52, -5.5], [1.9, 1.5, -6.05], 30], [1030, [2.7, 1.45, -4.2], [1.8, 1.45, -6.0], 38], [1070, [3.7, 0.8, -1.3], [1.9, 1.3, -5.0], 42], [1150, [3.9, 0.75, -0.9], [2.0, 1.3, -4.9], 41], [1192, [4.0, 0.8, -0.7], [2.0, 1.3, -4.9], 40]] },
+  { f0: 991, span: 7, keys: [[991, [2.0, 1.52, -5.5], [1.9, 1.5, -6.05], 30], [1030, [2.7, 1.45, -4.2], [1.8, 1.45, -6.0], 38], [1070, [3.3, 0.8, -1.2], [1.35, 1.3, -5.0], 42], [1150, [3.5, 0.75, -0.8], [1.4, 1.3, -4.9], 41], [1192, [3.6, 0.8, -0.6], [1.4, 1.3, -4.9], 40]] },
   { f0: 1193, span: 24, keys: [[1193, [22, 8.5, 9.5], [-4, 0.5, -3.5], 48], [1250, [12, 5.5, 7.0], [-2, 1.2, -3.6], 50], [1296, [5.0, 1.6, 6.0], [-0.4, 2.3, -3.6], 50], [1329, ...K0], [1340, ...K0]] },
 ];
 SH.forEach((s, i) => { s.i = i; s.f1 = i < SH.length - 1 ? SH[i + 1].f0 : 99999; });
@@ -133,7 +134,11 @@ export function castAt(f) {
     add(stand('newguy', 'newguy', d[0] - 0.55, -4.95, [d[0], -7], { expr: 'happy', L: 'clip', clipboard: true, R: f < 745 ? 'tiny' : 'hang', tinyR: f < 745 }, { y: STOOP, f }));
     add(stand('o4', 'd2', d[0] + 0.15, -5.25, [d[0] - 2, -4], { expr: f > 745 ? 'delight' : 'happy', R: f > 745 ? 'show' : 'hang', tinyR: f > 745 }, { y: STOOP, f }));
     return C; }
-  if (f < 811) { [0, 1, 2, 3, 4, 5, 6].forEach((i) => { const d = doorN(i); add(stand('o' + i, NOWN[i], d[0] + 1.3, 0.85 + (i % 2) * 0.35, [d[0] + 3, 3], { expr: blink(f, i) ? 'blink' : 'happy', R: 'show', tinyR: true, L: i % 2 ? 'hip' : 'hang' }, { f })); }); return C; }
+  if (f < 811) { const i = f < 788 ? 2 : 5, d = doorN(i), t0 = f < 788 ? 766 : 788, took = f > t0 + 7;
+    const nx = i === 5 ? d[0] + 0.75 : d[0] - 0.55, ox = i === 5 ? d[0] - 0.1 : d[0] + 0.15;
+    add(stand('newguy', 'newguy', nx, -4.95, [d[0], -7], { expr: 'happy', L: 'clip', clipboard: true, R: took ? 'hang' : 'tiny', tinyR: !took }, { y: STOOP, f }));
+    add(stand('o' + i, NOWN[i], ox, -5.25, [d[0] - 2, -4], { expr: blink(f, i) ? 'blink' : (took ? 'delight' : 'happy'), R: took ? 'show' : 'hang', tinyR: took }, { y: STOOP, f, bias: i === 5 ? 0.1 : 0.3 }));
+    return C; }
   // ---------- S8 two weeks later: the boss at the new guy's doors
   if (f < 936) { const op = doorOpen(f, 890, 900);
     add(walker('boss', 'boss', bS8, f, { seed: 4, y: f > 872 ? STOOP * ss(872, 882, f) : 0, expr: f < 900 ? 'determined' : 'smug', face: [D3[0] - 0.2, -6.2], keepFace: f > 880,
@@ -147,7 +152,7 @@ export function castAt(f) {
     return C; }
   // ---------- S10 you see: he is the kind of guy who does this sort of thing
   { const proud = f > 1060;
-    add(stand('own', 'own', 2.15, -4.7, proud ? [5, -1] : [1.95, -7], { expr: blink(f, 2) ? 'blink' : f < 1060 ? 'happy' : f < 1150 ? 'smug' : 'determined', L: proud ? 'hip' : 'hang', R: f > 1158 ? 'thumb' : proud ? 'hip' : 'hang', look: proud ? 0.2 : -0.6, tilt: proud ? -0.05 : 0.03, bob: proud ? -4 : 0 }, { f }));
+    add(stand('own', 'own', 0.95, -4.55, proud ? [4, -1] : [1.9, -6.2], { expr: blink(f, 2) ? 'blink' : f < 1060 ? 'happy' : f < 1150 ? 'smug' : 'determined', L: proud ? 'hip' : 'hang', R: f > 1158 ? 'thumb' : proud ? 'hip' : 'hang', look: proud ? 0.2 : -0.6, tilt: proud ? -0.05 : 0.03, bob: proud ? -4 : 0 }, { f }));
     return C; }
 }
 
@@ -164,7 +169,7 @@ export function worldAt(f) {
   if (f >= 361 && f < 417) { w.signs.s5 = back((f - 382) / 12) * (f >= 382 ? 1 : 0); }
   if (f >= 417 && f < 611) { w.doors.n3 = doorOpen(f, 462, 474) * (f < 586 ? 0.9 : 0.9 * (1 - cl((f - 586) / 8))); w.win.n3 = f >= 536; }
   if (f >= 729 && f < 766) { w.doors.n4 = 0.9; w.win.n4 = f > 750; }
-  if (f >= 766 && f < 811) { for (const k of NS) w.win[k] = true; for (const k of ['n0', 'n1', 'n2', 'n4', 'n5', 'n6']) w.doors[k] = 0.9; }
+  if (f >= 766 && f < 811) { for (const k of ['n0', 'n1', 'n3', 'n4', 'n6']) w.win[k] = true; w.win.n2 = f > 778; w.win.n5 = f > 800; w.doors.n2 = 0.9; w.doors.n5 = 0.9; }
   if (f >= 811 && f < 991) { for (const k of NS) w.win[k] = true; w.doors.n3 = f < 936 ? doorOpen(f, 890, 900) * 0.9 : 0.9; }
   if (f >= 991 && f < 1193) { for (const k of NS) w.win[k] = true; }
   return w;
