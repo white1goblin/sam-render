@@ -1,23 +1,38 @@
-// Story timing for "The Lawn Sign Trap" (1330 frames @30). Phrase frames from work/phrases.json.
+// Story timing for "The Lawn Sign Trap" v4 (Qwen B voice, 1776 frames @30). Action logic is authored in v3 (Kokoro) frames
+// and evaluated through a time warp OLD(newFrame) anchored on word starts (work/qwen/warp.json); walk paths, captions and
+// a few shots (nf) are authored directly in new frames.
 import { HX, doorN, doorS } from './set.js';
-export const N = 1330;
+export const N = 1776;
 const cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 const lerp = (a, b, t) => a + (b - a) * t;
 const ss = (a, b, x) => { const t = cl((x - a) / (b - a)); return t * t * (3 - 2 * t); };
 const s5 = (t) => t * t * t * (t * (t * 6 - 15) + 10);
 const back = (t) => { const c = 1.9; t = cl(t); return 1 + (c + 1) * Math.pow(t - 1, 3) + c * Math.pow(t - 1, 2); };
+const WARP = [[0, 0], [51.6, 74.4], [85.62, 138.0], [136.8, 184.2], [212.34, 262.2], [251.79, 310.8], [270.33, 336.3], [297.09, 374.1], [321.93, 399.6], [342.18, 423.0], [362.4, 448.2], [419.88, 514.8], [488.19, 608.4], [538.74, 679.2], [582.72, 766.8], [613.5, 812.4], [657.36, 882.6], [697.62, 937.2], [733.35, 973.8], [767.28, 1012.8], [814.11, 1065.6], [846.48, 1137.6], [899.19, 1206.6], [942.81, 1282.2], [992.19, 1377.6], [1053.99, 1459.8], [1155.54, 1572.6], [1197.24, 1629.0], [1270.2, 1718.4], [1329, 1775]];
+const pw = (x, A, B) => { if (x <= A[0]) return x; for (let i = 0; i < A.length - 1; i++) if (x <= A[i + 1]) return B[i] + (x - A[i]) * (B[i + 1] - B[i]) / (A[i + 1] - A[i]); return B[B.length - 1] + (x - A[A.length - 1]); };
+const WO = WARP.map((p) => p[0]), WN = WARP.map((p) => p[1]);
+export const OLD = (fn) => pw(fn, WN, WO), NEW = (fo) => pw(fo, WO, WN);
+let FN = 0; // current new-frame number (walk paths, idle motion)
 const cr = (p0, p1, p2, p3, t) => { const t2 = t * t, t3 = t2 * t; return 0.5 * (2 * p1 + (-p0 + p2) * t + (2 * p0 - 5 * p1 + 4 * p2 - p3) * t2 + (-p0 + 3 * p1 - 3 * p2 + p3) * t3); };
 
 // ================= walking: waypoints [frame, x, z]; phase integrates distance so planted feet never slide
 const HALF = 0.19, SF = 0.6;
-function mkPath(pts) { const f0 = pts[0][0], f1 = pts[pts.length - 1][0]; const X = [], Z = [], PH = [], V = [];
-  const pos = (f) => { if (f <= pts[0][0]) return [pts[0][1], pts[0][2]]; for (let i = 0; i < pts.length - 1; i++) { const [fa, xa, za] = pts[i], [fb, xb, zb] = pts[i + 1]; if (f <= fb) { const u = s5(cl((f - fa) / (fb - fa))); return [lerp(xa, xb, u), lerp(za, zb, u)]; } } const L = pts[pts.length - 1]; return [L[1], L[2]]; };
+function mkPath(pts0, opt = {}) { const pts = opt.nf ? pts0 : pts0.map(([f, x, z]) => [Math.round(NEW(f)), x, z]); const f0 = pts[0][0], f1 = pts[pts.length - 1][0]; const X = [], Z = [], PH = [], V = [];
+  const pos = opt.poly ? polyPos(pts, opt.poly) : (f) => { if (f <= pts[0][0]) return [pts[0][1], pts[0][2]]; for (let i = 0; i < pts.length - 1; i++) { const [fa, xa, za] = pts[i], [fb, xb, zb] = pts[i + 1]; if (f <= fb) { const u = s5(cl((f - fa) / (fb - fa))); return [lerp(xa, xb, u), lerp(za, zb, u)]; } } const L = pts[pts.length - 1]; return [L[1], L[2]]; };
   let ph = 0, px = pos(f0 - 1);
   for (let f = f0 - 1; f <= f1 + 1; f++) { const p = pos(f); const d = Math.hypot(p[0] - px[0], p[1] - px[1]); const v = d * 30; const hm = HALF * cl(v / 0.7, 0.35, 1); ph += d / (2 * hm / SF); X.push(p[0]); Z.push(p[1]); PH.push(ph); V.push(v); px = p; }
   const fn = (f) => { const k = cl(Math.round(f) - (f0 - 1), 0, X.length - 1), k2 = cl(k + 3, 0, X.length - 1), k0 = cl(k - 3, 0, X.length - 1);
     return { x: X[k], z: Z[k], ph: PH[k] % 1, v: V[k], dir: [X[k2] - X[k0], Z[k2] - Z[k0]] }; };
   fn.smooth = (f) => { let x = 0, z = 0; for (let d = -8; d <= 8; d++) { const k = cl(Math.round(f + d) - (f0 - 1), 0, X.length - 1); x += X[k]; z += Z[k]; } return [x / 17, z / 17]; };
   return fn; }
+// polyline walk: one eased move over waypoints pts[0..k] (k = poly), arc-length parametrised so it does not stop at corners; then normal holds
+function polyPos(pts, k) { const P = pts.slice(0, k + 1), L = [0]; for (let i = 1; i < P.length; i++) L.push(L[i - 1] + Math.hypot(P[i][1] - P[i - 1][1], P[i][2] - P[i - 1][2]));
+  const rest = pts.slice(k);
+  return (f) => { if (f <= P[0][0]) return [P[0][1], P[0][2]];
+    if (f <= P[k][0]) { const u = (f - P[0][0]) / (P[k][0] - P[0][0]); const ac = 0.16, vm = 1 / (1 - ac); const e = u < ac ? 0.5 * vm * u * u / ac : u > 1 - ac ? 1 - 0.5 * vm * (1 - u) * (1 - u) / ac : 0.5 * vm * ac + vm * (u - ac); const d = e * L[L.length - 1];
+      let i = 1; while (i < L.length - 1 && L[i] < d) i++; const t = (d - L[i - 1]) / Math.max(1e-6, L[i] - L[i - 1]); return [lerp(P[i - 1][1], P[i][1], t), lerp(P[i - 1][2], P[i][2], t)]; }
+    for (let i = 0; i < rest.length - 1; i++) { const [fa, xa, za] = rest[i], [fb, xb, zb] = rest[i + 1]; if (f <= fb) { const u = s5(cl((f - fa) / (fb - fa))); return [lerp(xa, xb, u), lerp(za, zb, u)]; } }
+    const Lp = rest[rest.length - 1]; return [Lp[1], Lp[2]]; }; }
 const blink = (f, s) => ((f + s * 29 + 31) % (83 + s * 7)) < 3;
 
 // ---- key places
@@ -31,9 +46,10 @@ const bS3 = mkPath([[205, S2[0] + 0.15, 17.2], [240, S2[0] + 0.2, 19.3], [252, S
 const nS3 = mkPath([[205, S2[0] + 0.6, 16.0], [250, S2[0] + 0.4, 18.6], [330, S2[0] + 0.4, 18.6]]);
 const nS5 = mkPath([[416, D3[0] + 0.05, -0.6], [458, D3[0] + 0.1, -4.4], [472, D3[0] + 0.75, -5.0], [610, D3[0] + 0.75, -5.0]]);
 const nS5out = mkPath([[586, D3[0] + 0.75, -5.0], [612, D3[0] + 0.3, -3.0]]);
-const bS8 = mkPath([[840, D3[0] - 0.1, -1.4], [872, D3[0] + 0.1, -4.4], [884, D3[0] + 0.75, -5.0], [1000, D3[0] + 0.75, -5.0]]);
+// v4: the boss now ARRIVES during "two weeks later" (walks in along the sidewalk, turns up the path) instead of an empty house; new frames
+const bS8 = mkPath([[1040, 4.0, 2.3], [1100, -0.5, 2.2], [1112, D3[0], 1.4], [1168, D3[0] + 0.1, -4.4], [1184, D3[0] + 0.75, -5.0], [1400, D3[0] + 0.75, -5.0]], { nf: true, poly: 3 });
 
-function walker(id, who, path, f, opts = {}) { const p = path(f); const moving = p.v > 0.12;
+function walker(id, who, path, f, opts = {}) { const p = path(FN); const moving = p.v > 0.12;
   const o = { who, expr: blink(f, opts.seed || 1) ? 'blink' : (opts.expr || 'neutral'), ...(opts.o || {}) };
   let face = opts.face; if (moving && !opts.keepFace) { const L = Math.hypot(...p.dir) || 1; face = [p.x + p.dir[0] / L, p.z + p.dir[1] / L]; }
   if (moving) { const hm = HALF * cl(p.v / 0.7, 0.35, 1); Object.assign(o, { legs: 'walk2', ph: p.ph, halfM: hm, liftPx: 30, lean: 6, bob: Math.round(Math.cos(p.ph * Math.PI * 4 - 0.9) * -3.5), tilt: (o.tilt || 0) + Math.sin(p.ph * Math.PI * 2) * 0.03 });
@@ -58,8 +74,8 @@ const SH = [
   { f0: 729, span: 8, keys: [[729, [13.4, 1.4, -1.4], [10.0, 1.25, -5.3], 42], [765, [13.0, 1.42, -1.7], [10.0, 1.28, -5.3], 40]] },
   { f0: 766, span: 8, keys: [[766, [doorN(2)[0] + 3.1, 1.4, -1.2], [doorN(2)[0] - 0.4, 1.25, -5.3], 42], [787, [doorN(2)[0] + 2.8, 1.42, -1.5], [doorN(2)[0] - 0.4, 1.28, -5.3], 40]] },
   { f0: 788, span: 8, keys: [[788, [doorN(5)[0] - 3.3, 1.3, -1.0], [doorN(5)[0] + 0.1, 1.3, -5.3], 42], [810, [doorN(5)[0] - 3.0, 1.35, -1.3], [doorN(5)[0] + 0.1, 1.32, -5.3], 40]] },
-  { f0: 811, span: 10, keys: [[811, [4.6, 1.5, 2.6], [0.4, 2.2, -5.6], 46], [846, [4.2, 1.35, 1.6], [0.2, 1.8, -5.6], 44], [884, [-2.4, 1.4, -0.9], [-0.3, 1.4, -5.4], 42], [935, [-2.5, 1.45, -1.2], [-0.25, 1.4, -5.5], 40]] },
-  { f0: 936, span: 7, keys: [[936, [-2.5, 1.45, -1.4], [-0.5, 1.4, -5.5], 40], [966, [-2.4, 1.45, -1.7], [-0.5, 1.42, -5.5], 39], [990, [-2.35, 1.45, -1.8], [-0.5, 1.42, -5.5], 39]] },
+  { f0: 811, nf: true, track: [bS8, 1062, 1150, 1185], span: 11, keys: [[1062, [-3.8, 1.25, -1.3], [2.4, 1.3, 2.0], 46], [1100, [-4.05, 1.3, -1.5], [-0.7, 1.35, 1.0], 50], [1135, [-3.9, 1.35, -1.3], [-0.6, 1.4, -2.6], 50], [1180, [-2.6, 1.4, -0.7], [-0.4, 1.4, -5.4], 45], [1270, [-2.8, 1.45, -1.0], [-0.55, 1.4, -5.5], 47]] },
+  { f0: 936, span: 7, keys: [[936, [-2.8, 1.45, -1.0], [-0.55, 1.4, -5.5], 47], [966, [-2.7, 1.45, -1.3], [-0.55, 1.42, -5.5], 46], [990, [-2.65, 1.45, -1.4], [-0.55, 1.42, -5.5], 46]] },
   { f0: 991, span: 7, keys: [[991, [2.0, 1.52, -5.5], [1.9, 1.5, -6.05], 30], [1030, [2.7, 1.45, -4.2], [1.8, 1.45, -6.0], 38], [1070, [3.3, 0.8, -1.2], [1.35, 1.3, -5.0], 42], [1150, [3.5, 0.75, -0.8], [1.4, 1.3, -4.9], 41], [1192, [3.6, 0.8, -0.6], [1.4, 1.3, -4.9], 40]] },
   { f0: 1193, span: 24, keys: [[1193, [22, 8.5, 9.5], [-4, 0.5, -3.5], 48], [1250, [12, 5.5, 7.0], [-2, 1.2, -3.6], 50], [1296, [5.0, 1.6, 6.0], [-0.4, 2.3, -3.6], 50], [1329, ...K0], [1340, ...K0]] },
 ];
@@ -68,17 +84,18 @@ export const SHOTS = SH;
 // foreground wipes (a tree trunk crossing the lens) that hide cuts: [start, end]
 export const WIPES = [[84, 100], [203, 217], [410, 424], [604, 618], [1185, 1199]];
 const SLAMS = [297, 326, 346];
-export function camAt(f) {
-  const s = SH.findLast((q) => f >= q.f0) || SH[0], K = s.keys;
-  let i = 0; while (i < K.length - 2 && f >= K[i + 1][0]) i++;
+export function camAt(fn) { const f = OLD(fn);
+  const s = SH.findLast((q) => f >= q.f0) || SH[0], K = s.keys, fk = s.nf ? fn : f;
+  let i = 0; while (i < K.length - 2 && fk >= K[i + 1][0]) i++;
   const a = K[i], b = K[Math.min(i + 1, K.length - 1)], A = K[Math.max(0, i - 1)], B = K[Math.min(K.length - 1, i + 2)];
-  let t = b[0] === a[0] ? 0 : cl((f - a[0]) / (b[0] - a[0])); t = s5(t) * 0.6 + t * 0.4;
+  let t = b[0] === a[0] ? 0 : cl((fk - a[0]) / (b[0] - a[0])); t = s5(t) * 0.6 + t * 0.4;
   const P = [0, 1, 2].map((q) => cr(A[1][q], a[1][q], b[1][q], B[1][q], t)), G = [0, 1, 2].map((q) => cr(A[2][q], a[2][q], b[2][q], B[2][q], t));
-  if (s.follow) { const [x, z] = s.follow.smooth(f); P[0] += x; P[2] += z; G[0] += x; G[2] += z; }
+  if (s.track) { const [pth, , b0, b1] = s.track; const [x, z] = pth.smooth(fn), w = ss(b0, b1, fn); G[0] = lerp(x, G[0], w); G[1] = lerp(1.05, G[1], w); G[2] = lerp(z, G[2], w); }
+  if (s.follow) { const [x, z] = s.follow.smooth(fn); P[0] += x; P[2] += z; G[0] += x; G[2] += z; }
   const hb = f < 1329 && f > 0 ? 1 : 0; // keep loop frames identical
   P[0] += hb * Math.sin(f / 37) * 0.008; P[1] += hb * Math.sin(f / 51 + 1) * 0.006; G[0] += hb * Math.sin(f / 43 + 2) * 0.006;
   for (const sf of SLAMS) { const d = f - sf; if (d >= 0 && d < 10) { const k = (1 - d / 10) * 0.035; G[0] += Math.sin(d * 2.7) * k; G[1] += Math.cos(d * 3.3) * k; } }
-  let wipe = null; for (const [w0, w1] of WIPES) if (f >= w0 && f <= w1) wipe = (f - w0) / (w1 - w0);
+  let wipe = null; for (const [w0, w1] of WIPES) { const c = NEW((w0 + w1) / 2), h = (w1 - w0) / 2; if (fn >= c - h && fn <= c + h) wipe = (fn - c + h) / (2 * h); }
   return { pos: P, tgt: G, fov: lerp(a[3], b[3], t), roll: hb * Math.sin(f / 70) * 0.008, cut: s.i, span: s.span, wipe };
 }
 
@@ -86,7 +103,7 @@ export function camAt(f) {
 const NOWN = ['d1', 'd4', 'walt', 'own', 'd2', 'd5', 'glasses'];
 const doorOpen = (f, a, b) => cl((f - a) / Math.max(1, b - a));
 
-export function castAt(f) {
+export function castAt(fn) { FN = fn; const f = OLD(fn);
   const C = {}; const add = (a) => { C[a.id] = a; };
   // ---------- S1 hook: the owner proud beside the giant sign (also the final frames for the loop)
   if (f < 92 || f >= 1193) {
@@ -125,7 +142,7 @@ export function castAt(f) {
     return C; }
   // ---------- S6 the boss laughs
   if (f < 729) { const laugh = f < 655;
-    add(stand('boss', 'boss', -5.0, 3.0, [-6.2, 2.6], { expr: laugh ? 'laugh' : f < 695 ? 'smug' : 'determined', R: laugh ? 'belly' : f < 695 ? 'point' : 'tap', L: 'hip', tilt: laugh ? Math.sin(f / 3) * 0.07 : 0.04, bob: laugh ? Math.round(Math.abs(Math.sin(f / 3)) * -6) : 0, look: 1 }, { f }));
+    add(stand('boss', 'boss', -5.0, 3.0, [-6.2, 2.6], { expr: laugh ? 'laugh' : f < 695 ? 'smug' : 'determined', R: laugh ? 'belly' : f < 695 ? 'point' : 'tap', L: 'hip', tilt: laugh ? Math.sin(FN / 3) * 0.07 : 0.04, bob: laugh ? Math.round(Math.abs(Math.sin(FN / 3)) * -6) : 0, look: 1 }, { f }));
     add(stand('newguy', 'newguy', -6.2, 2.6, [-5.0, 3.0], { expr: blink(f, 2) ? 'blink' : 'unsure', L: 'clip', clipboard: true, R: 'hang', stackR: f > 690, look: 1 }, { f }));
     if (f > 690) { C.newguy.o.R = 'tiny'; C.newguy.o.tinyR = true; delete C.newguy.o.stackR; }
     return C; }
@@ -158,7 +175,7 @@ export function castAt(f) {
 
 // ================= world state: doors, giant signs (0..1 grow), window signs
 const NS = ['n0', 'n1', 'n2', 'n3', 'n4', 'n5', 'n6'];
-export function worldAt(f) {
+export function worldAt(fn) { const f = OLD(fn);
   const w = { doors: {}, signs: {}, win: {} };
   const hook = f < 92 || f >= 1193;
   if (hook) { w.signs.n3 = 1; w.win.n3 = true; }
@@ -176,14 +193,11 @@ export function worldAt(f) {
 }
 
 // ================= grade
-export function gradeAt(f) {
+export function gradeAt(fn) { const f = OLD(fn);
   if (f >= 1054 && f < 1192) { const k = ss(1054, 1090, f) * (1 - ss(1170, 1192, f)); return { cardTint: '#fff4e2', light: 1 + 0.08 * k, filter: `saturate(${1 + 0.08 * k}) sepia(${0.08 * k})` }; }
   return { cardTint: '#fff6ea' };
 }
-const FL = [811];
+const FL = [NEW(811)];
 export const FLASH = (f) => { let v = 0; for (const c of FL) { const d = f - c; if (d >= -2 && d < 6) v = Math.max(v, d < 0 ? 0.5 : 0.8 * (1 - d / 6)); } return v; };
 const W = (f0, f1, text, o = {}) => ({ f0, f1, text, ...o });
-export const CAPS = [W(0, 50, 'hidden'), W(52, 82, 'yes'), W(86, 132, 'one job'), W(134, 204, 'giant signs'), W(212, 249, 'his boss'), W(252, 268, 'knock'), W(270, 294, 'the sign'), W(297, 318, 'slam'), W(322, 339, 'slam'), W(342, 359, 'slam'),
-  W(362, 414, '1 in 6'), W(420, 484, 'tiny'), W(488, 536, '3 inches'), W(539, 580, 'safe driver'), W(583, 608, 'window'), W(613, 654, 'a sticker?'), W(657, 694, 'billboards'), W(698, 727, 'stamps'),
-  W(733, 764, 'easy yes'), W(767, 808, 'safe driving'), W(814, 845, 'two weeks later'), W(846, 897, 'his doors'), W(899, 935, 'same sign'), W(943, 986, '3 out of 4'), W(992, 1052, 'little sign'), W(1054, 1110, 'himself'),
-  W(1111, 1152, 'that kind of guy'), W(1156, 1192, 'yes'), W(1197, 1266, 'whole street'), W(1268, 1316, 'proud')];
+export const CAPS = [W(0, 69, 'hidden'), W(96, 135, 'yes'), W(153, 178, 'one job'), W(183, 260, 'giant signs'), W(262, 308, 'his boss'), W(311, 333, 'knock'), W(336, 370, 'the sign'), W(374, 398, 'slam'), W(399, 421, 'slam'), W(422, 446, 'slam'), W(448, 507, '1 in 6'), W(561, 606, 'tiny'), W(627, 675, '3 inches'), W(720, 765, 'safe driver'), W(768, 808, 'window'), W(812, 852, 'a sticker?'), W(888, 933, 'billboards'), W(937, 970, 'stamps'), W(974, 1010, 'easy yes'), W(1013, 1062, 'safe driving'), W(1068, 1134, 'two weeks later'), W(1167, 1204, 'his doors'), W(1215, 1278, 'same sign'), W(1286, 1350, '3 out of 4'), W(1398, 1458, 'little sign'), W(1482, 1509, 'himself'), W(1510, 1569, 'that kind of guy'), W(1590, 1626, 'yes'), W(1634, 1695, 'whole street'), W(1737, 1768, 'proud')];

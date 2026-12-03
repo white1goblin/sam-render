@@ -62,8 +62,8 @@ const barkMap = await TL.loadAsync('tex/bark_brown_02_diff.jpg'); barkMap.colorS
 const barkNor = await TL.loadAsync('tex/bark_brown_02_nor.jpg'); barkNor.wrapS = barkNor.wrapT = THREE.RepeatWrapping; barkNor.repeat.set(2, 3);
 const WIPE = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.22, 4, 24), new THREE.MeshStandardMaterial({ map: barkMap, normalMap: barkNor, roughness: 1, color: '#d8c0b0' })); WIPE.visible = false; S.add(WIPE);
 const _r = new THREE.Vector3(), _fw = new THREE.Vector3(), tint = new THREE.Color();
-function scene(f) {
-  const t = f / 30, w = worldAt(f), gd = gradeAt(f);
+function scene(f, fc = f) { // v4: cast + world are sampled at the frame centre so camera motion blur never ghosts a pose switch
+  const t = fc / 30, w = worldAt(fc), gd = gradeAt(fc);
   const c = camAt(f); cam.position.set(...c.pos); cam.fov = c.fov; cam.updateProjectionMatrix(); cam.lookAt(...c.tgt); if (c.roll) cam.rotateZ(c.roll);
   cam.updateMatrixWorld(); _r.setFromMatrixColumn(cam.matrixWorld, 0); _fw.setFromMatrixColumn(cam.matrixWorld, 2).negate();
   // sun follows what we look at so its shadow frustum stays tight (crisp shadows); wide shots get a bigger frustum
@@ -78,7 +78,7 @@ function scene(f) {
   if (w.truck) SET.truck.position.x = w.truck;
   // cards
   tint.set(gd.cardTint || '#fff6ea');
-  const cast = castAt(f), seen = new Set();
+  const cast = castAt(fc), seen = new Set();
   const yaw = Math.atan2(-_fw.x, -_fw.z);
   for (const [id, a] of Object.entries(cast)) { const card = cardFor(a.res ? id + '@' + a.res : id, a.hero, a.res); seen.add(a.res ? id + '@' + a.res : id); card.mesh.visible = card.shad.visible = true; card.blob.visible = !a.o.sit;
     const o = { clean: true, rk: true, ...a.o };
@@ -108,7 +108,7 @@ window.renderFrame = (f) => {
   const mb = OFF.includes('mb') ? 0 : camBlur(f), K = mb > 0.02 ? (mb > 0.05 ? 7 : 5) : 1;
   og.setTransform(1, 0, 0, 1, 0, 0); const gd = gradeAt(f); og.filter = gd.filter || 'none';
   if (K === 1) { scene(f); og.globalAlpha = 1; og.drawImage(glc, 0, 0, 1080, 1920); }
-  else { for (let i = 0; i < K; i++) { scene(f + (i / (K - 1) - 0.5) * 0.5); og.globalAlpha = 1 / (i + 1); og.drawImage(glc, 0, 0, 1080, 1920); } og.globalAlpha = 1; }
+  else { for (let i = 0; i < K; i++) { scene(f + (i / (K - 1) - 0.5) * 0.5, f); og.globalAlpha = 1 / (i + 1); og.drawImage(glc, 0, 0, 1080, 1920); } og.globalAlpha = 1; }
   og.filter = 'none';
   if (gd.tint) { og.fillStyle = gd.tint; og.fillRect(0, 0, 1080, 1920); }
   const cap = CAPS.find((cc) => f >= cc.f0 && f < cc.f1);

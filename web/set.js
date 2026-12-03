@@ -193,7 +193,7 @@ export async function buildSet(S) {
     const s = STY[(i + (south ? 3 : 0)) % 7]; if (s.garage) { const gx = x0 + (DOOR_DX[i] > 0 ? -1 : 1) * sg * (7.6 / 2 + 1.7); const L2 = Math.abs(zB - (z0 + sg * 0.6)); const d = new THREE.Mesh(new THREE.BoxGeometry(3, 0.04, L2), drvM); d.position.set(gx, 0.021, (zB + z0 + sg * 0.6) / 2); d.receiveShadow = true; S.add(d); }
     // foundation shrubs + flowers
     for (let k = 0; k < 4; k++) { const bx = x0 + (-3.2 + k * 2.1) * sg; if (Math.abs(bx - (x0 + ddx)) < 1.1) continue; bush(bx, z0 + sg * 0.55, 0.9 + prand() * 0.3, k % 4); for (let q = 0; q < 10; q++) flower(bx + (prand() - 0.5) * 0.9, 0.3 + prand() * 0.4, z0 + sg * (0.4 + prand() * 0.4)); }
-    if (south || i < 4) mailbox(x0 + ddx + 0.9 * sg, south ? 13.3 : 1.7, south ? Math.PI : 0, ['#2a2e3a', '#b8402a', '#2a5a8a', '#f2f0e8'][i % 4]);
+    if (south || i < 4) mailbox(x0 + ddx + 0.9 * sg * (!south && i === 3 ? -1 : 1), south ? 13.3 : 1.7, south ? Math.PI : 0, ['#2a2e3a', '#b8402a', '#2a5a8a', '#f2f0e8'][i % 4]);
     // low hedge between lots
     if (i < HX.length - 1) { const hx = x0 + 4.5; box(0.5, 0.6, 5.5, M({ color: '#1f3a14', roughness: 1 }), hx, 0.3, z0 + sg * 3.6); const H = new THREE.InstancedMesh(cardG, cardMats[i % 4], 90); for (let q = 0; q < 90; q++) { dm.position.set(hx + (prand() - 0.5) * 0.6, 0.15 + prand() * 0.55, z0 + sg * (0.9 + prand() * 5.4)); dm.rotation.set(prand() * 6.28, prand() * 6.28, prand() * 6.28); dm.scale.setScalar(0.5 + prand() * 0.3); dm.updateMatrix(); H.setMatrixAt(q, dm.matrix); } H.castShadow = H.receiveShadow = true; H.customDepthMaterial = cardDepth[i % 4]; S.add(H); }
   }
